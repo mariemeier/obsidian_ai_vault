@@ -18,6 +18,7 @@ assets/style.css        styles (light/dark, responsive)
 assets/app.js           router + renderers (edit only for UI behaviour)
 assets/diagrams/        illustrated SVG/PNG (also referenceable from Markdown)
 content/                **source of truth** — edit these Markdown files
+  overview.md           home page (Overview / #/)
   models/ papers/ concepts/ families/ qa/
   radiomics.md
   assets/               paste images here (Obsidian Ctrl+V)

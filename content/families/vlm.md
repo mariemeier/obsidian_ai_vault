@@ -1,5 +1,6 @@
 ---
 id: vlm
+order: 2
 core: true
 name: Vision–language models (VLMs)
 short: VLMs

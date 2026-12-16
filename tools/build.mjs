@@ -51,14 +51,43 @@ function buildConcepts(files) {
 }
 
 function buildFamilies(files) {
-  return files.map(({ fm, body, file }) => {
+  const list = files.map(({ fm, body, file }) => {
     const sections = parseSections(body);
     const o = { ...fm };
     if (sections.Intro) o.intro = sections.Intro.trim();
     if (sections['Radiomics note']) o.radiomicsNote = sections['Radiomics note'].trim();
     if (!o.id) throw new Error(file + ': missing id');
+  if (o.order == null) throw new Error(file + ': missing order (use 1–4 for ssl/vlm/vllm/seg)');
     return o;
   });
+  list.sort((a, b) => a.order - b.order);
+  return list;
+}
+
+function buildOverview() {
+  const f = path.join(contentDir, 'overview.md');
+  if (!fs.existsSync(f)) throw new Error('Missing content/overview.md');
+  const { fm, body } = parseMdFile(fs.readFileSync(f, 'utf8'));
+  const sec = parseSections(body);
+  return {
+    eyebrow: fm.eyebrow,
+    title: fm.title,
+    lead: fm.lead,
+    familyOrder: fm.familyOrder,
+    flowSteps: fm.flowSteps,
+    featuredConcepts: fm.featuredConcepts,
+    familiesTitle: fm.familiesTitle,
+    pathTitle: fm.pathTitle,
+    conceptsTitle: fm.conceptsTitle,
+    conceptsHint: fm.conceptsHint,
+    radiomicsTitle: fm.radiomicsTitle,
+    radiomicsIntro: fm.radiomicsIntro,
+    shortlistTitle: fm.shortlistTitle,
+    shortlistEmpty: fm.shortlistEmpty,
+    familiesNote: (sec['Families note'] || '').trim(),
+    suggestedPath: (sec['Suggested path'] || '').trim(),
+    conceptsNote: (sec['Concepts note'] || '').trim()
+  };
 }
 
 function buildModels(files) {
@@ -168,7 +197,8 @@ export function buildFromContent({ validateOnly = false, silent = false } = {}) 
   const papers = buildPapers(readMdDir('papers'));
   const qa = buildQa(readMdDir('qa'));
   const radiomics = buildRadiomics();
-  const kb = { concepts, families, models, papers, qa, radiomics };
+  const overview = buildOverview();
+  const kb = { concepts, families, models, papers, qa, radiomics, overview };
 
   const issues = [];
   const ids = collectIds(kb);
@@ -219,6 +249,14 @@ export function buildFromContent({ validateOnly = false, silent = false } = {}) 
   checkDiagrams(concepts, 'concept', issues);
   checkDiagrams(families, 'family', issues);
 
+  (overview.familyOrder || []).forEach(id => { if (!ids.families.has(id)) issues.push(`overview: unknown family in familyOrder: ${id}`); });
+  (overview.flowSteps || []).forEach((st, i) => {
+    if (!st.id || !ids.families.has(st.id)) issues.push(`overview: flowSteps[${i}] unknown family ${st.id}`);
+  });
+  (overview.featuredConcepts || []).forEach(id => { if (!ids.concepts.has(id)) issues.push(`overview: unknown featured concept ${id}`); });
+  scanLinks(overview, 'overview', ids, issues);
+  ['eyebrow', 'title', 'lead', 'familiesTitle'].forEach(k => { if (!overview[k]) issues.push(`overview: missing ${k}`); });
+
   if (issues.length) {
     if (!silent) {
       console.error('Build validation failed:');
@@ -238,9 +276,10 @@ export function buildFromContent({ validateOnly = false, silent = false } = {}) 
   fs.writeFileSync(path.join(dataDir, 'papers.js'), writeDataFile('', 'papers', papers, { compactObjects: true }));
   fs.writeFileSync(path.join(dataDir, 'qa.js'), writeDataFile('', 'qa', qa));
   fs.writeFileSync(path.join(dataDir, 'radiomics.js'), writeDataFile('', 'radiomics', radiomics));
+  fs.writeFileSync(path.join(dataDir, 'overview.js'), writeDataFile('', 'overview', overview));
 
   if (!silent) {
-    console.log(`Built data/*.js from content/ (${concepts.length} concepts, ${families.length} families, ${models.length} models, ${papers.length} papers, ${qa.length} qa)`);
+    console.log(`Built data/*.js from content/ (${concepts.length} concepts, ${families.length} families, ${models.length} models, ${papers.length} papers, ${qa.length} qa, overview)`);
   }
   return { ok: true, issues: [], kb };
 }

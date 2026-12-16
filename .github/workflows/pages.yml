@@ -1,3 +1,4 @@
+
 # Purpose: build FM Atlas from content/ and deploy to GitHub Pages.
 name: Deploy FM Atlas (GitHub Pages)
 
@@ -23,17 +24,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: package-lock.json
+
       - name: Install dependencies
-        working-directory: .
         run: npm ci
+
       - name: Build data from Markdown
-        working-directory: .
         run: npm run build && npm run check
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

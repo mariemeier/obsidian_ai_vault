@@ -45,7 +45,8 @@ const HEADERS = {
   models: `/* Model database — generated from content/models/*.md. */`,
   papers: `/* Scientific papers — generated from content/papers/*.md. */`,
   qa: `/* Q&A — generated from content/qa/*.md. */`,
-  radiomics: `/* Radiomics — generated from content/radiomics.md. */`
+  radiomics: `/* Radiomics — generated from content/radiomics.md. */`,
+  overview: `/* Home / Overview page — generated from content/overview.md. */`
 };
 
 export function writeDataFile(filePath, key, arrOrObj, { compactObjects = false } = {}) {

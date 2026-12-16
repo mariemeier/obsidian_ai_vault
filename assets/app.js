@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const KB = window.KB;
-  if (!KB || !KB.models || !KB.papers || !KB.concepts || !KB.families || !KB.qa || !KB.radiomics) {
+  if (!KB || !KB.models || !KB.papers || !KB.concepts || !KB.families || !KB.qa || !KB.radiomics || !KB.overview) {
     document.body.innerHTML = '<p style="padding:2rem;font-family:sans-serif">The data files could not be loaded. Keep the <code>data/</code> folder next to <code>index.html</code>.</p>';
     return;
   }
@@ -80,6 +80,12 @@
       if (!x) { missingRefs.add('paper:' + id); return label || esc(id); }
       return '<a class="plink" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + (label || esc(x.cite)) + '<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens original publication in a new tab)</span></a>';
     });
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, href) => {
+      const h = String(href).trim();
+      if (h.charAt(0) === '#') return '<a href="' + esc(h) + '">' + label + '</a>';
+      if (/^https?:\/\//i.test(h)) return '<a class="ext-link" href="' + esc(h) + '" target="_blank" rel="noopener noreferrer">' + label + '<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>';
+      return m;
+    });
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     return s.replace(/\u0000(\d+)\u0000/g, (m, i) => '<code>' + codes[+i] + '</code>');
   }
@@ -105,6 +111,7 @@
         if (img) return diagramFigure(img);
       }
       if (lines.every(l => /^- /.test(l))) return '<ul>' + lines.map(l => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
+      if (lines.every(l => /^\d+\. /.test(l))) return '<ol class="path">' + lines.map(l => '<li>' + inline(l.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol>';
       if (lines.some(l => /^- /.test(l))) {
         const intro = lines.filter(l => !/^- /.test(l)).join(' ');
         return '<p>' + inline(intro) + '</p><ul>' + lines.filter(l => /^- /.test(l)).map(l => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
@@ -175,39 +182,39 @@
 
   /* ------------------------------------------------------------------ pages */
   function pageHome() {
+    const ov = KB.overview;
     const stats = [[KB.models.length, 'models', '#/models'], [KB.papers.length, 'papers', '#/papers'], [KB.concepts.length, 'concepts', '#/glossary'], [KB.qa.length, 'questions', '#/qa']];
-    const featured = ['contrastive-learning', 'embedding', 'latent-space', 'frozen-encoder', 'fine-tuning', 'zero-shot', 'multimodal-fusion', 'self-distillation', 'projector', 'icc'];
+    const homeFamilies = (ov.familyOrder || []).map(id => FAM[id]).filter(f => f && f.core);
+    const flowHtml = (ov.flowSteps || []).map(st => {
+      const f = FAM[st.id];
+      if (!f) return '';
+      let h = '<a class="flow-step fam-' + st.id + '" href="#/family/' + st.id + '"><span class="flow-in">' + esc(st.flowIn || f.tagline) + '</span><strong>' + esc(st.label || f.short) + '</strong></a>';
+      if (st.connector) h += '<span class="flow-plus" aria-hidden="true">' + esc(st.connector) + '</span>';
+      return h;
+    }).join('');
     const top = KB.models.filter(m => m.radiomics.score === 3);
     const favList = KB.models.filter(m => favs.has(m.id));
+    const conceptsTitle = esc(ov.conceptsTitle) + (ov.conceptsHint ? ' <small>(' + esc(ov.conceptsHint) + ')</small>' : '');
     const html =
-      '<section class="hero"><p class="eyebrow">Interactive knowledge base</p>' +
-      '<h1 id="page-title" tabindex="-1">Foundation models for medical imaging</h1>' +
-      '<p class="lead">Explore three families of foundation models — <strong>self-supervised vision encoders</strong>, <strong>vision–language models</strong> and <strong>vision large language models</strong> — compare their architectures and training strategies, read the original papers, and find candidates for your radiomics experiments.</p>' +
+      '<section class="hero"><p class="eyebrow">' + esc(ov.eyebrow) + '</p>' +
+      '<h1 id="page-title" tabindex="-1">' + esc(ov.title) + '</h1>' +
+      '<div class="lead">' + rich(ov.lead) + '</div>' +
       '<div class="stat-row">' + stats.map(s => '<a class="stat" href="' + s[2] + '"><strong>' + s[0] + '</strong><span>' + s[1] + '</span></a>').join('') + '</div></section>' +
-      section('families', 'Three families, one shared idea: pretrain once, reuse many times',
-        '<div class="flow" aria-label="Progression of the three families">' +
-        '<a class="flow-step fam-ssl" href="#/family/ssl"><span class="flow-in">Images only</span><strong>Self-supervised encoders</strong></a><span class="flow-plus" aria-hidden="true">+ paired text →</span>' +
-        '<a class="flow-step fam-vlm" href="#/family/vlm"><span class="flow-in">Images + text in one space</span><strong>Vision–language models</strong></a><span class="flow-plus" aria-hidden="true">+ language model →</span>' +
-        '<a class="flow-step fam-vllm" href="#/family/vllm"><span class="flow-in">Images in, text out</span><strong>Vision large language models</strong></a></div>' +
-        '<div class="grid g3">' + CORE.map(f => {
+      section('families', esc(ov.familiesTitle),
+        '<div class="flow" aria-label="Progression of the three families">' + flowHtml + '</div>' +
+        '<div class="grid g3">' + homeFamilies.map(f => {
           const ms = (familyModels[f.id] || []);
           return '<article class="card family-card fam-' + f.id + '"><div class="fam-icon" aria-hidden="true">' + f.icon + '</div><h3><a class="stretch" href="#/family/' + f.id + '">' + esc(f.name) + '</a></h3>' +
             '<p class="tagline">' + esc(f.tagline) + '</p><p class="desc">' + esc(f.summary) + '</p>' +
             '<p class="meta">' + ms.length + ' models in the database</p>' +
             '<div class="chips lifted">' + ms.slice(0, 3).map(m => modelLink(m.id)).join('') + '</div></article>';
         }).join('') + '</div>' +
-        '<p class="note">Also see: <a href="#/family/seg">promptable segmentation models</a> (adjacent family used upstream of radiomics) and the <a href="#/families">side-by-side comparison</a>.</p>') +
-      section('start', 'A suggested path',
-        '<ol class="path">' +
-        '<li><a href="#/glossary/contrastive-learning"><strong>Learn the vocabulary</strong><span>Contrastive learning, embeddings, latent space, frozen encoders…</span></a></li>' +
-        '<li><a href="#/families"><strong>Compare the three families</strong><span>Inputs, objectives, outputs, strengths and limits side by side</span></a></li>' +
-        '<li><a href="#/models"><strong>Browse and filter the models</strong><span>Search by modality, 2D/3D, openness; compare up to four</span></a></li>' +
-        '<li><a href="#/papers"><strong>Read the original papers</strong><span>Open publications in a new tab</span></a></li>' +
-        '<li><a href="#/radiomics"><strong>Plan a radiomics experiment</strong><span>Pipeline integration patterns, model finder, checklist</span></a></li>' +
-        '<li><a href="#/qa"><strong>Check your understanding</strong><span>Questions with answers linked to models and papers</span></a></li></ol>') +
-      section('concepts', 'Concepts you will meet <small>(hover, focus or click a term)</small>', '<div class="chips">' + featured.map(conceptChip).join('') + '</div><p class="note"><a href="#/glossary">Open the full glossary →</a></p>') +
-      section('radiomics', 'Best fits for radiomics experiments', '<p class="muted">Models rated 3 / 3 for radiomics relevance. <a href="#/radiomics">See how they plug into a pipeline →</a></p><div class="grid g4">' + top.map(miniModel).join('') + '</div>') +
-      section('shortlist', 'My shortlist', favList.length ? '<div class="grid g3">' + favList.map(modelCard).join('') + '</div>' : '<p class="muted">Star <span aria-hidden="true">☆</span> any model to keep it here. The shortlist is stored in your browser only.</p>');
+        (ov.familiesNote ? '<p class="note">' + inline(ov.familiesNote) + '</p>' : '')) +
+      section('start', esc(ov.pathTitle), rich(ov.suggestedPath)) +
+      section('concepts', conceptsTitle, '<div class="chips">' + (ov.featuredConcepts || []).map(conceptChip).join('') + '</div>' +
+        (ov.conceptsNote ? '<p class="note">' + inline(ov.conceptsNote) + '</p>' : '')) +
+      section('radiomics', esc(ov.radiomicsTitle), '<p class="muted">' + inline(ov.radiomicsIntro) + '</p><div class="grid g4">' + top.map(miniModel).join('') + '</div>') +
+      section('shortlist', esc(ov.shortlistTitle), favList.length ? '<div class="grid g3">' + favList.map(modelCard).join('') + '</div>' : '<p class="muted">' + inline(ov.shortlistEmpty) + '</p>');
     return { title: 'Overview', crumbs: [], html };
   }
 
@@ -617,7 +624,7 @@
       qa: '---\nid: short-id\ncat: Practice\nq: "Question?"\nconcepts: [embedding]\n---\n\n## Answer\n\nAnswer with [[dinov2]] and [[clip]] links.\n\n## Go deeper\n\nOptional detail.'
     };
     const html = pageHead('About & maintenance', 'Extend this knowledge base', 'Edit Markdown files under <code>content/</code>, run <code>npm run build</code> (or <code>npm run dev</code> while writing), then reload. The interactive UI reads the generated <code>data/*.js</code> files; links, search, comparisons and validation update automatically.') +
-      section('ab-md', 'Writing content (Markdown)', '<p>Open the <code>content/</code> folder as an Obsidian vault or edit in Cursor. One file per model, paper, concept or Q&amp;A; families in <code>content/families/</code>; radiomics pipeline in <code>content/radiomics.md</code>. Paste images into <code>content/assets/</code> (Obsidian <kbd>Ctrl+V</kbd>), then reference them in text.</p><ul><li><code>[[id]]</code> or <code>[[id|label]]</code> — concept popover, or model / paper link if the id matches</li><li><code>{{m:model-id}}</code> and <code>{{p:paper-id}}</code> still work in built data</li><li><code>**bold**</code>, <code>`code`</code>, lists with <code>- item</code></li><li><code>![alt](assets/my.png "caption")</code> or <code>![[my.png]]</code> — zoomable figure (also in concept long text and Q&amp;A)</li></ul><p><code>npm run check</code> validates links and images before publish.</p>' +
+      section('ab-md', 'Writing content (Markdown)', '<p>Open the <code>content/</code> folder as an Obsidian vault or edit in Cursor. The home page is <code>content/overview.md</code>; one file per model, paper, concept or Q&amp;A; families in <code>content/families/</code>; radiomics in <code>content/radiomics.md</code>. Paste images into <code>content/assets/</code> (Obsidian <kbd>Ctrl+V</kbd>), then reference them in text.</p><ul><li><code>[[id]]</code> or <code>[[id|label]]</code> — concept popover, or model / paper link if the id matches</li><li><code>{{m:model-id}}</code> and <code>{{p:paper-id}}</code> still work in built data</li><li><code>**bold**</code>, <code>`code`</code>, lists with <code>- item</code></li><li><code>![alt](assets/my.png "caption")</code> or <code>![[my.png]]</code> — zoomable figure (also in concept long text and Q&amp;A)</li></ul><p><code>npm run check</code> validates links and images before publish.</p>' +
         ['model', 'concept', 'paper', 'qa'].map(k => expander('Markdown template: ' + k, '<pre><code>' + esc(mdTpl[k]) + '</code></pre>')).join('')) +
       section('ab-legacy', 'Legacy: editing data/*.js directly', '<p>You can still edit <code>data/*.js</code> by hand; the next <code>npm run build</code> overwrites them from <code>content/</code>. Treat Markdown as the source of truth.</p>' +
         expander('Old JS object templates', ['model', 'paper', 'qa', 'concept'].map(k => '<p class="label">' + { model: 'data/models.js', paper: 'data/papers.js', qa: 'data/qa.js', concept: 'data/concepts.js' }[k] + '</p><pre><code>' + esc(tpl[k]) + '</code></pre>').join(''))) +

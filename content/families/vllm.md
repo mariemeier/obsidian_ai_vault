@@ -1,5 +1,6 @@
 ---
 id: vllm
+order: 3
 core: true
 name: Vision large language models (VLLMs)
 short: VLLMs

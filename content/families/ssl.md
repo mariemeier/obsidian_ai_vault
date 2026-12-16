@@ -1,5 +1,6 @@
 ---
 id: ssl
+order: 1
 core: true
 name: Self-supervised vision encoders
 short: SSL encoders

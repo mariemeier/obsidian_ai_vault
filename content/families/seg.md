@@ -1,5 +1,6 @@
 ---
 id: seg
+order: 4
 core: false
 name: "Adjacent: promptable segmentation models"
 short: Segmentation FMs
