@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="t d">
+  <title id="t">Vision large language model: vision encoder, projector and LLM</title>
+  <desc id="d">An image or volume passes through a vision encoder and a projector that produce visual tokens. These are fed, together with the tokenized text prompt, into an LLM decoder that generates a text answer or report. Training happens in two stages: projector alignment, then instruction tuning.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #1b2430; text-anchor: middle; font-size: 14px; }
+    .b { fill: #fcebd9; stroke: #a8470a; stroke-width: 1.6; }
+    .n { fill: #eef1f6; stroke: #45526a; stroke-width: 1.6; }
+    .l { fill: #fff; stroke: #a8470a; stroke-width: 2; }
+    .ar { stroke: #5a6677; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+    .h { font-weight: 700; } .s { font-size: 12px; fill: #45526a; } .t { font-size: 18px; font-weight: 700; fill: #a8470a; text-anchor: start; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6677"/></marker></defs>
+  <rect width="960" height="440" fill="#fff"/>
+  <text class="t" x="30" y="34">Vision large language model: look at the image, then talk about it</text>
+
+  <rect class="n" x="30" y="85" width="120" height="62" rx="8"/><text x="90" y="112" class="h">Image</text><text x="90" y="132" class="s">or 3D volume</text>
+  <line class="ar" x1="150" y1="116" x2="198" y2="116"/>
+  <rect class="b" x="200" y="80" width="150" height="72" rx="10"/><text x="275" y="110" class="h">Vision encoder</text><text x="275" y="130" class="s">ViT (CLIP / SigLIP)</text>
+  <line class="ar" x1="350" y1="116" x2="398" y2="116"/>
+  <rect class="n" x="400" y="91" width="110" height="50" rx="8"/><text x="455" y="121">patch features</text>
+  <line class="ar" x1="510" y1="116" x2="558" y2="116"/>
+  <rect class="b" x="560" y="80" width="130" height="72" rx="10"/><text x="625" y="110" class="h">Projector</text><text x="625" y="130" class="s">MLP · Q-Former</text>
+  <line class="ar" x1="690" y1="116" x2="738" y2="116"/>
+  <rect class="n" x="740" y="91" width="130" height="50" rx="8"/><text x="805" y="121">visual tokens</text>
+  <line class="ar" x1="805" y1="141" x2="805" y2="208"/>
+
+  <rect class="n" x="30" y="225" width="200" height="62" rx="8"/><text x="130" y="252" class="h">Text prompt</text><text x="130" y="272" class="s">“Describe the lesion”</text>
+  <line class="ar" x1="230" y1="256" x2="328" y2="256"/>
+  <rect class="l" x="330" y="210" width="600" height="92" rx="12"/>
+  <text x="630" y="244" class="h" style="font-size:16px">LLM decoder</text>
+  <text x="630" y="266" class="s">Llama · Mistral · Gemma — reads visual tokens + prompt tokens</text>
+  <text x="630" y="286" class="s">and generates the answer token by token</text>
+  <line class="ar" x1="630" y1="302" x2="630" y2="338"/>
+  <rect class="b" x="330" y="340" width="600" height="50" rx="8"/><text x="630" y="370">Generated text: answer, findings, draft report, structured JSON</text>
+
+  <text class="s" x="30" y="418" style="text-anchor:start"><tspan class="h">Training:</tspan> stage 1 aligns the projector on image–caption pairs (encoder and LLM frozen) · stage 2 instruction-tunes the model, often with LoRA</text>
+</svg>

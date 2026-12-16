@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="t d">
+  <title id="t">Self-supervised vision encoder: pretraining and reuse</title>
+  <desc id="d">An unlabeled image is turned into two augmented views, passed through a shared encoder to produce embeddings, and a pretext loss (contrastive, self-distillation or masked reconstruction) is applied. After pretraining the encoder is reused, frozen, to produce embeddings for a light prediction head.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #1b2430; text-anchor: middle; font-size: 14px; }
+    .b { fill: #dcf3ef; stroke: #0b6b63; stroke-width: 1.6; }
+    .n { fill: #eef1f6; stroke: #45526a; stroke-width: 1.6; }
+    .l { fill: #fff; stroke: #0b6b63; stroke-width: 2; }
+    .ar { stroke: #5a6677; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+    .h { font-weight: 700; } .s { font-size: 12px; fill: #45526a; } .t { font-size: 18px; font-weight: 700; fill: #0b6b63; text-anchor: start; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6677"/></marker></defs>
+  <rect width="960" height="440" fill="#fff"/>
+  <text class="t" x="30" y="34">Self-supervised vision encoder: learn from images alone</text>
+  <text class="s" x="30" y="58" style="text-anchor:start">1 · Pretraining, no labels</text>
+
+  <rect class="n" x="30" y="150" width="130" height="70" rx="8"/><text x="95" y="182">Unlabeled</text><text x="95" y="202">medical image</text>
+  <line class="ar" x1="160" y1="172" x2="213" y2="118"/><line class="ar" x1="160" y1="198" x2="213" y2="262"/>
+  <rect class="n" x="215" y="80" width="130" height="62" rx="8"/><text x="280" y="108" class="h">View A</text><text x="280" y="128" class="s">crop · noise · mask</text>
+  <rect class="n" x="215" y="240" width="130" height="62" rx="8"/><text x="280" y="268" class="h">View B</text><text x="280" y="288" class="s">crop · noise · mask</text>
+  <line class="ar" x1="345" y1="112" x2="398" y2="165"/><line class="ar" x1="345" y1="272" x2="398" y2="225"/>
+  <rect class="b" x="400" y="140" width="140" height="110" rx="10"/><text x="470" y="186" class="h">Encoder</text><text x="470" y="206" class="s">ViT or CNN</text><text x="470" y="224" class="s">(shared weights)</text>
+  <line class="ar" x1="540" y1="168" x2="588" y2="118"/><line class="ar" x1="540" y1="222" x2="588" y2="268"/>
+  <rect class="b" x="590" y="90" width="110" height="50" rx="8"/><text x="645" y="120">embedding z</text>
+  <rect class="b" x="590" y="244" width="110" height="50" rx="8"/><text x="645" y="274">embedding z'</text>
+  <line class="ar" x1="700" y1="118" x2="738" y2="168"/><line class="ar" x1="700" y1="270" x2="738" y2="222"/>
+  <rect class="l" x="740" y="120" width="205" height="150" rx="10"/>
+  <text x="842" y="148" class="h">Pretext loss (one of)</text>
+  <text x="842" y="178" class="s">Contrastive: match 2 views</text>
+  <text x="842" y="202" class="s">Distillation: student ≈ teacher</text>
+  <text x="842" y="226" class="s">Masked: reconstruct patches</text>
+  <text x="842" y="254" class="s">SimCLR · DINOv2 · MAE</text>
+
+  <line x1="30" y1="330" x2="930" y2="330" stroke="#c4ccd8" stroke-dasharray="6 5"/>
+  <text class="s" x="30" y="354" style="text-anchor:start">2 · Reuse: keep the encoder, drop the pretext head</text>
+  <rect class="b" x="30" y="372" width="150" height="46" rx="8"/><text x="105" y="400" class="h">Encoder (frozen)</text>
+  <line class="ar" x1="180" y1="395" x2="238" y2="395"/>
+  <rect class="b" x="240" y="372" width="130" height="46" rx="8"/><text x="305" y="400">Embedding</text>
+  <line class="ar" x1="370" y1="395" x2="428" y2="395"/>
+  <rect class="n" x="430" y="372" width="330" height="46" rx="8"/><text x="595" y="400">Light head: linear probe · Cox · MIL aggregator</text>
+  <line class="ar" x1="760" y1="395" x2="818" y2="395"/>
+  <rect class="n" x="820" y="372" width="110" height="46" rx="8"/><text x="875" y="400">Prediction</text>
+</svg>

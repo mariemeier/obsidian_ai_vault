@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="t d">
+  <title id="t">The projector: from patch features to LLM tokens</title>
+  <desc id="d">A grid of N patch features from the vision encoder enters the projector (MLP, Perceiver or Q-Former), which outputs M visual tokens in the language model's embedding dimension. They are concatenated with the text prompt tokens and fed to the LLM decoder.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #1b2430; text-anchor: middle; font-size: 14px; }
+    .p { fill: #fcebd9; stroke: #a8470a; stroke-width: 1.4; }
+    .v { fill: #ffd8b0; stroke: #a8470a; stroke-width: 1.4; }
+    .x { fill: #eef1f6; stroke: #45526a; stroke-width: 1.4; }
+    .b { fill: #fcebd9; stroke: #a8470a; stroke-width: 1.8; }
+    .l { fill: #fff; stroke: #a8470a; stroke-width: 2; }
+    .ar { stroke: #5a6677; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+    .h { font-weight: 700; } .s { font-size: 12px; fill: #45526a; } .t { font-size: 18px; font-weight: 700; fill: #a8470a; text-anchor: start; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6677"/></marker></defs>
+  <rect width="960" height="360" fill="#fff"/>
+  <text class="t" x="30" y="34">The projector: translating vision features into LLM tokens</text>
+
+  <g>
+    <rect class="p" x="30" y="90" width="28" height="28"/><rect class="p" x="62" y="90" width="28" height="28"/><rect class="p" x="94" y="90" width="28" height="28"/><rect class="p" x="126" y="90" width="28" height="28"/>
+    <rect class="p" x="30" y="122" width="28" height="28"/><rect class="p" x="62" y="122" width="28" height="28"/><rect class="p" x="94" y="122" width="28" height="28"/><rect class="p" x="126" y="122" width="28" height="28"/>
+    <rect class="p" x="30" y="154" width="28" height="28"/><rect class="p" x="62" y="154" width="28" height="28"/><rect class="p" x="94" y="154" width="28" height="28"/><rect class="p" x="126" y="154" width="28" height="28"/>
+  </g>
+  <text class="h" x="92" y="208">N patch features</text><text class="s" x="92" y="226">dimension d_vision</text><text class="s" x="92" y="76">from the vision encoder</text>
+  <line class="ar" x1="170" y1="136" x2="238" y2="136"/>
+  <rect class="b" x="240" y="94" width="170" height="84" rx="10"/><text x="325" y="128" class="h" style="font-size:16px">Projector</text><text x="325" y="150" class="s">MLP · Perceiver · Q-Former</text>
+  <line class="ar" x1="410" y1="136" x2="478" y2="136"/>
+
+  <g>
+    <rect class="v" x="480" y="122" width="28" height="28"/><rect class="v" x="512" y="122" width="28" height="28"/><rect class="v" x="544" y="122" width="28" height="28"/><rect class="v" x="576" y="122" width="28" height="28"/>
+    <rect class="x" x="624" y="122" width="28" height="28"/><rect class="x" x="656" y="122" width="28" height="28"/><rect class="x" x="688" y="122" width="28" height="28"/>
+  </g>
+  <text class="h" x="542" y="176">M visual tokens</text><text class="s" x="542" y="194">dimension d_LLM</text>
+  <text class="h" x="670" y="176">prompt tokens</text><text class="s" x="670" y="194">“Describe the lesion”</text>
+  <text class="s" x="598" y="108">LLM input sequence</text>
+  <line class="ar" x1="730" y1="136" x2="778" y2="136"/>
+  <rect class="l" x="780" y="94" width="150" height="84" rx="10"/><text x="855" y="130" class="h" style="font-size:16px">LLM decoder</text><text x="855" y="152" class="s">generates the answer</text>
+
+  <rect x="30" y="260" width="900" height="70" rx="10" fill="#f7f9fc" stroke="#c4ccd8"/>
+  <text class="s" x="480" y="286"><tspan class="h">Why it matters:</tspan> Perceiver / Q-Former projectors make M much smaller than N, compressing many patch features into a fixed number of tokens.</text>
+  <text class="s" x="480" y="308">This is what makes 3D volumes affordable for an LLM. In stage 1 of training, only the projector is updated (encoder and LLM stay frozen).</text>
+</svg>

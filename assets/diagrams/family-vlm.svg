@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="t d">
+  <title id="t">Vision-language model: two encoders aligned in a shared space</title>
+  <desc id="d">An image and its report go through an image encoder and a text encoder into a shared latent space. A similarity matrix of all image-text pairs in a batch is trained with a contrastive loss so that matching pairs on the diagonal score high. At inference, text prompts are embedded and compared with the image embedding for zero-shot classification or retrieval.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #1b2430; text-anchor: middle; font-size: 14px; }
+    .b { fill: #ece6fb; stroke: #6232c7; stroke-width: 1.6; }
+    .n { fill: #eef1f6; stroke: #45526a; stroke-width: 1.6; }
+    .l { fill: #fff; stroke: #6232c7; stroke-width: 2; }
+    .c { fill: #fff; stroke: #c4ccd8; stroke-width: 1; } .d { fill: #6232c7; stroke: #6232c7; }
+    .ar { stroke: #5a6677; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+    .h { font-weight: 700; } .s { font-size: 12px; fill: #45526a; } .t { font-size: 18px; font-weight: 700; fill: #6232c7; text-anchor: start; }
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6677"/></marker></defs>
+  <rect width="960" height="440" fill="#fff"/>
+  <text class="t" x="30" y="34">Vision–language model: images and text in one shared space</text>
+  <text class="s" x="30" y="58" style="text-anchor:start">1 · Training on image–text pairs</text>
+
+  <rect class="n" x="30" y="100" width="140" height="60" rx="8"/><text x="100" y="126" class="h">Image</text><text x="100" y="146" class="s">X-ray · CT · slide</text>
+  <rect class="n" x="30" y="250" width="140" height="60" rx="8"/><text x="100" y="276" class="h">Text</text><text x="100" y="296" class="s">report · caption</text>
+  <line class="ar" x1="170" y1="130" x2="228" y2="130"/><line class="ar" x1="170" y1="280" x2="228" y2="280"/>
+  <rect class="b" x="230" y="95" width="140" height="70" rx="10"/><text x="300" y="125" class="h">Image encoder</text><text x="300" y="145" class="s">ViT / CNN</text>
+  <rect class="b" x="230" y="245" width="140" height="70" rx="10"/><text x="300" y="275" class="h">Text encoder</text><text x="300" y="295" class="s">BERT-like Transformer</text>
+  <line class="ar" x1="370" y1="140" x2="428" y2="188"/><line class="ar" x1="370" y1="270" x2="428" y2="222"/>
+  <rect class="b" x="430" y="165" width="120" height="80" rx="10"/><text x="490" y="200" class="h">Shared</text><text x="490" y="220" class="h">latent space</text>
+  <line class="ar" x1="550" y1="205" x2="584" y2="205"/>
+
+  <text class="s" x="680" y="132">t1 · t2 · t3 (texts)</text>
+  <g>
+    <rect class="c" x="620" y="145" width="40" height="40"/><rect class="c" x="660" y="145" width="40" height="40"/><rect class="c" x="700" y="145" width="40" height="40"/>
+    <rect class="c" x="620" y="185" width="40" height="40"/><rect class="c" x="660" y="185" width="40" height="40"/><rect class="c" x="700" y="185" width="40" height="40"/>
+    <rect class="c" x="620" y="225" width="40" height="40"/><rect class="c" x="660" y="225" width="40" height="40"/><rect class="c" x="700" y="225" width="40" height="40"/>
+    <rect class="d" x="620" y="145" width="40" height="40"/><rect class="d" x="660" y="185" width="40" height="40"/><rect class="d" x="700" y="225" width="40" height="40"/>
+  </g>
+  <text class="s" x="614" y="170" style="text-anchor:end">i1</text><text class="s" x="614" y="210" style="text-anchor:end">i2</text><text class="s" x="614" y="250" style="text-anchor:end">i3</text>
+  <text class="s" x="680" y="290">i1–i3 = images · similarity of every pair</text>
+  <line class="ar" x1="745" y1="205" x2="780" y2="205"/>
+  <rect class="l" x="782" y="150" width="150" height="110" rx="10"/><text x="857" y="182" class="h">Contrastive loss</text><text x="857" y="208" class="s">diagonal (true pairs) ↑</text><text x="857" y="228" class="s">other pairs ↓</text>
+
+  <line x1="30" y1="335" x2="930" y2="335" stroke="#c4ccd8" stroke-dasharray="6 5"/>
+  <text class="s" x="30" y="358" style="text-anchor:start">2 · Use: zero-shot classification and retrieval, no task-specific training</text>
+  <rect class="n" x="30" y="374" width="250" height="46" rx="8"/><text x="155" y="402">Prompts: “spiculated nodule”, “normal”</text>
+  <line class="ar" x1="280" y1="397" x2="338" y2="397"/>
+  <rect class="b" x="340" y="374" width="150" height="46" rx="8"/><text x="415" y="402">Text embeddings</text>
+  <line class="ar" x1="490" y1="397" x2="548" y2="397"/>
+  <rect class="n" x="550" y="374" width="380" height="46" rx="8"/><text x="740" y="402">Closest to the image embedding = prediction / hit</text>
+</svg>

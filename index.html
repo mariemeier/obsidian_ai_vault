@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FM Atlas — Foundation models for medical imaging</title>
+  <meta name="description" content="Interactive knowledge base on self-supervised vision encoders, vision-language models and vision large language models for medical imaging and radiomics.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <button type="button" id="menu" class="menu-btn" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">☰</button>
+    <a class="brand" href="#/" aria-label="FM Atlas, back to overview"><span class="brand-mark" aria-hidden="true">◎</span><span>FM Atlas</span></a>
+    <div class="search-global" role="search">
+      <label class="sr" for="gsearch">Search the knowledge base</label>
+      <input id="gsearch" type="search" placeholder="Search models, papers, concepts, questions…  ( / )" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gresults" aria-autocomplete="list">
+      <ul id="gresults" role="listbox" aria-label="Search results" hidden></ul>
+    </div>
+    <button type="button" id="theme" class="theme-btn" aria-pressed="false">☾ Dark</button>
+  </header>
+
+  <div class="shell">
+    <nav id="nav" class="sidebar" aria-label="Main navigation"></nav>
+    <div class="scrim" id="scrim"></div>
+    <div class="content">
+      <nav id="crumbs" class="crumbs" aria-label="Breadcrumb" hidden></nav>
+      <main id="main" tabindex="-1"><noscript><p>This knowledge base needs JavaScript (no server required).</p></noscript></main>
+      <footer class="footer">
+        <p>FM Atlas · works offline, no backend · your shortlist and settings stay in this browser.
+          <a href="#/about">Extend or check the data</a> · <a href="#/">Back to overview</a></p>
+      </footer>
+    </div>
+  </div>
+
+  <div id="tray" class="tray" role="region" aria-label="Comparison tray" hidden>
+    <span class="tray-title">Compare:</span>
+    <span id="tray-list" class="tray-list"></span>
+    <a id="tray-go" class="btn" href="#/compare">Compare</a>
+    <button type="button" id="tray-clear" class="link-btn">Clear</button>
+  </div>
+  <div id="pop" class="pop" role="dialog" tabindex="-1" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="lightbox" class="lightbox" aria-label="Enlarged diagram">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close enlarged diagram">✕</button>
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-cap"></p>
+  </dialog>
+
+  <!-- Data (plain scripts so the page works from file:// without a server) -->
+  <script src="data/concepts.js"></script>
+  <script src="data/families.js"></script>
+  <script src="data/papers.js"></script>
+  <script src="data/models.js"></script>
+  <script src="data/qa.js"></script>
+  <script src="data/radiomics.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

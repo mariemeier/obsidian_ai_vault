@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="t d">
+  <title id="t">Contrastive learning: pull positives together, push negatives apart</title>
+  <desc id="d">Left: positive pairs are two augmented views of one image (vision-only) or an image and its report (vision-language); negatives are everything else in the batch. Right: in the latent space the anchor is pulled towards its positive and pushed away from the negatives.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #1b2430; text-anchor: middle; font-size: 14px; }
+    .n { fill: #eef1f6; stroke: #45526a; stroke-width: 1.6; }
+    .neg { fill: #fde8e8; stroke: #b42318; stroke-width: 1.6; }
+    .pos { fill: #dcf3e6; stroke: #16794a; stroke-width: 1.6; }
+    .sp { fill: #f7f9fc; stroke: #c4ccd8; stroke-width: 1.5; }
+    .pull { stroke: #16794a; stroke-width: 2.4; fill: none; marker-end: url(#g); marker-start: url(#g2); }
+    .push { stroke: #b42318; stroke-width: 2.2; fill: none; marker-end: url(#r); }
+    .ar { stroke: #16794a; stroke-width: 2; fill: none; marker-start: url(#g2); marker-end: url(#g); }
+    .h { font-weight: 700; } .s { font-size: 12px; fill: #45526a; } .t { font-size: 18px; font-weight: 700; fill: #2453d4; text-anchor: start; } .lab { font-weight: 700; text-anchor: start; }
+  </style>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16794a"/></marker>
+    <marker id="g2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0L0 5L10 10z" fill="#16794a"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker>
+  </defs>
+  <rect width="960" height="430" fill="#fff"/>
+  <text class="t" x="30" y="34">Contrastive learning</text>
+
+  <text class="lab" x="30" y="76" style="fill:#16794a">Positive pairs: pull together</text>
+  <text class="s" x="30" y="102" style="text-anchor:start">Vision-only SSL</text>
+  <rect class="pos" x="30" y="112" width="100" height="44" rx="8"/><text x="80" y="139">View A</text>
+  <line class="ar" x1="136" y1="134" x2="174" y2="134"/>
+  <rect class="pos" x="180" y="112" width="100" height="44" rx="8"/><text x="230" y="139">View B</text>
+  <text class="s" x="300" y="138" style="text-anchor:start">two augmentations of one image</text>
+
+  <text class="s" x="30" y="196" style="text-anchor:start">Vision–language</text>
+  <rect class="pos" x="30" y="206" width="100" height="44" rx="8"/><text x="80" y="233">Image</text>
+  <line class="ar" x1="136" y1="228" x2="174" y2="228"/>
+  <rect class="pos" x="180" y="206" width="100" height="44" rx="8"/><text x="230" y="233">Its report</text>
+  <text class="s" x="300" y="232" style="text-anchor:start">an image and its caption / report</text>
+
+  <text class="lab" x="30" y="298" style="fill:#b42318">Negatives: push apart</text>
+  <rect class="neg" x="30" y="312" width="120" height="44" rx="8"/><text x="90" y="339">other image</text>
+  <rect class="neg" x="165" y="312" width="120" height="44" rx="8"/><text x="225" y="339">other report</text>
+  <text class="s" x="300" y="338" style="text-anchor:start">everything else in the batch</text>
+  <text class="s" x="30" y="395" style="text-anchor:start">InfoNCE loss: “among all items in the batch, which one is my partner?”</text>
+
+  <rect class="sp" x="500" y="60" width="430" height="330" rx="16"/>
+  <text class="s" x="715" y="80">latent space</text>
+  <circle cx="700" cy="225" r="15" fill="#2453d4"/><text x="700" y="256" class="h">anchor</text>
+  <circle cx="765" cy="175" r="13" fill="#16794a"/><text x="810" y="165" class="s" style="fill:#16794a;font-weight:700">positive</text>
+  <line class="pull" x1="752" y1="185" x2="712" y2="214"/>
+  <circle cx="570" cy="130" r="13" fill="#b42318"/><circle cx="860" cy="125" r="13" fill="#b42318"/>
+  <circle cx="590" cy="330" r="13" fill="#b42318"/><circle cx="850" cy="320" r="13" fill="#b42318"/>
+  <text x="570" y="108" class="s" style="fill:#b42318;font-weight:700">negatives</text>
+  <line class="push" x1="676" y1="208" x2="590" y2="146"/>
+  <line class="push" x1="722" y1="205" x2="844" y2="136"/>
+  <line class="push" x1="678" y1="243" x2="604" y2="318"/>
+  <line class="push" x1="722" y1="244" x2="836" y2="310"/>
+</svg>

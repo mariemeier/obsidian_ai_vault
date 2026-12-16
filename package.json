@@ -1,0 +1,13 @@
+{
+  "name": "fm-atlas",
+  "private": true,
+  "description": "FM Atlas knowledge base — content in Markdown, UI in static HTML/JS",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "dev": "node tools/dev.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

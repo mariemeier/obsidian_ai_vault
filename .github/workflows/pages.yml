@@ -1,0 +1,51 @@
+# Purpose: build FM Atlas from content/ and deploy to GitHub Pages.
+name: Deploy FM Atlas (GitHub Pages)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'fm-knowledge-base/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fm-atlas-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: fm-knowledge-base/package-lock.json
+      - name: Install dependencies
+        working-directory: fm-knowledge-base
+        run: npm ci
+      - name: Build data from Markdown
+        working-directory: fm-knowledge-base
+        run: npm run build && npm run check
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: fm-knowledge-base
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
