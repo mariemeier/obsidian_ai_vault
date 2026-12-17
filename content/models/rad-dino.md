@@ -19,11 +19,32 @@ arch:
   - - CLS + patch embeddings
   - - Classifier / segmentation / report-gen heads
 training:
-  strategy: >-
-    DINOv2-style [[self-distillation]] on chest radiographs, with no text. The paper argues that dropping text
-    supervision avoids dependence on report quality.
-  objective: DINO + iBOT
+  strategy: DINOv2-style [[self-distillation]] on chest radiographs without text supervision.
+  pretrainingTask: Student–teacher self-distillation with global and local views (DINO) plus masked patch prediction (iBOT).
+  loss: DINO cross-entropy + iBOT patch loss
+  objective: DINO cross-entropy + iBOT patch loss
   data: ~0.9M chest X-rays from several public datasets
+benchmarks:
+  - task: Chest X-ray finding classification (macro average)
+    dataset: VinDr-CXR (linear probe, frozen backbone)
+    metric: mean AUPRC (Agg.)
+    value: "52.8"
+    baseline: BiomedCLIP ViT-B
+    baselineValue: "35.9"
+    setting: Frozen RAD-DINO ViT-B + linear classifier (Table 1a)
+    source:
+      paper: raddino
+      loc: Table 1a
+  - task: Pneumothorax segmentation
+    dataset: CANDID-PTX (linear decoder on frozen encoder)
+    metric: Dice
+    value: "53.4"
+    baseline: CheXzero (linear head)
+    baselineValue: "21.8"
+    setting: Frozen encoder + linear segmentation head (Table 3)
+    source:
+      paper: raddino
+      loc: Table 3
 concepts:
   - self-supervised-learning
   - self-distillation

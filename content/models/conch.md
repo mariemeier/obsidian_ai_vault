@@ -22,6 +22,9 @@ arch:
   - - + caption decoder (CoCa)
 training:
   strategy: "CoCa-style: [[contrastive-learning|contrastive]] image–text alignment plus an autoregressive captioning loss."
+  pretrainingTask: "Contrastive + captioning"
+  loss: "Contrastive + captioning"
+
   objective: Contrastive + captioning
   data: ~1.17M pathology image–caption pairs
 concepts:
@@ -36,6 +39,8 @@ license: CC-BY-NC-ND 4.0 (request access)
 links:
   code: https://github.com/mahmoodlab/CONCH
   weights: https://huggingface.co/MahmoodLab/CONCH
+benchmarks: []
+
 papers:
   - conch
 applications:

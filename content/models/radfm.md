@@ -28,6 +28,9 @@ training:
   strategy: >-
     Visual-conditioned generative pretraining on the MedMD dataset, then [[instruction-tuning]]; a perceiver
     [[projector]] compresses 3D features into a fixed number of visual tokens.
+  pretrainingTask: "Next-token prediction"
+  loss: "Next-token prediction"
+
   objective: Next-token prediction
   data: "MedMD: ~16M 2D/3D medical images with text"
 concepts:
@@ -41,6 +44,8 @@ access: open
 license: Research use (see repository)
 links:
   code: https://github.com/chaoyi-wu/RadFM
+benchmarks: []
+
 papers:
   - radfm
 applications:

@@ -20,6 +20,9 @@ arch:
   - - Contrastive loss
 training:
   strategy: Continue CLIP's [[contrastive-learning|contrastive]] training on a medical image–caption dataset.
+  pretrainingTask: "InfoNCE"
+  loss: "InfoNCE"
+
   objective: InfoNCE
   data: ROCO radiology image–caption pairs
 concepts:
@@ -32,6 +35,8 @@ access: open
 license: Open (see repository)
 links:
   code: https://github.com/sarahESL/PubMedCLIP
+benchmarks: []
+
 papers:
   - pubmedclip
 applications:

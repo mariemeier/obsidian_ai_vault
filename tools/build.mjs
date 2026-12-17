@@ -90,14 +90,72 @@ function buildOverview() {
   };
 }
 
+/** Wave 1: full training fields + benchmarks required at build time. */
+const WAVE1_MODEL_IDS = new Set([
+  'fmcib', 'ct-fm', 'uni', 'virchow2', 'chexzero', 'biomedclip', 'ct-clip', 'retfound',
+  'rad-dino', 'merlin', 'medgemma', 'llava-med'
+]);
+
+function normalizeModelTraining(m, file) {
+  if (!m.training || typeof m.training !== 'object') {
+    throw new Error(file + ': missing training object');
+  }
+  const t = { ...m.training };
+  if (!t.loss && t.objective) t.loss = t.objective;
+  if (!t.objective && t.loss) t.objective = t.loss;
+  if (!t.pretrainingTask && t.pretextTask) t.pretrainingTask = t.pretextTask;
+  m.training = t;
+  if (!Array.isArray(m.benchmarks)) m.benchmarks = m.benchmarks ? [].concat(m.benchmarks) : [];
+  return m;
+}
+
 function buildModels(files) {
   return files.map(({ fm, body, file }) => {
     const sec = parseSections(body);
-    const o = { ...fm };
+    let o = { ...fm };
     if (sec['Architecture note']) o.archNote = sec['Architecture note'].trim();
     if (sec.Caveats) o.caveats = sec.Caveats.trim();
     if (!o.id) throw new Error(file + ': missing id');
+    o = normalizeModelTraining(o, file);
     return o;
+  });
+}
+
+function validateModelTrainingAndBenchmarks(m, ids, issues) {
+  const w = `model ${m.id}`;
+  const t = m.training || {};
+  const wave1 = WAVE1_MODEL_IDS.has(m.id);
+  const needTraining = (field, msg) => {
+    if (!t[field] || !String(t[field]).trim()) {
+      issues.push(`${w}: ${msg}`);
+    }
+  };
+  if (wave1) {
+    ['strategy', 'pretrainingTask', 'loss', 'data'].forEach(f =>
+      needTraining(f, `wave 1: training.${f} required`)
+    );
+  }
+  const benches = m.benchmarks || [];
+  benches.forEach((b, i) => {
+    const bw = `${w} benchmarks[${i}]`;
+    if (!b || typeof b !== 'object') {
+      issues.push(`${bw}: must be an object`);
+      return;
+    }
+    ['task', 'metric', 'value', 'source'].forEach(f => {
+      if (b[f] == null || (typeof b[f] === 'string' && !b[f].trim())) issues.push(`${bw}: missing ${f}`);
+    });
+    const src = b.source;
+    if (!src || typeof src !== 'object') issues.push(`${bw}: source object required`);
+    else {
+      if (!src.paper) issues.push(`${bw}: source.paper required`);
+      else if (!ids.papers.has(src.paper)) issues.push(`${bw}: unknown source.paper ${src.paper}`);
+      if (!src.loc || !String(src.loc).trim()) issues.push(`${bw}: source.loc required (Table/Figure/Section)`);
+    }
+    if (b.baselineValue != null && b.baselineValue !== '' && (!b.baseline || !String(b.baseline).trim())) {
+      issues.push(`${bw}: baselineValue without baseline`);
+    }
+    scanLinks(b, bw, ids, issues);
   });
 }
 
@@ -220,6 +278,7 @@ export function buildFromContent({ validateOnly = false, silent = false } = {}) 
     (m.concepts || []).forEach(c => { if (!ids.concepts.has(c)) issues.push(`model ${m.id}: unknown concept ${c}`); });
     (m.papers || []).forEach(p => { if (!ids.papers.has(p)) issues.push(`model ${m.id}: unknown paper ${p}`); });
     (m.related || []).forEach(r => { if (!ids.models.has(r.id)) issues.push(`model ${m.id}: unknown related ${r.id}`); });
+    validateModelTrainingAndBenchmarks(m, ids, issues);
     scanLinks(m, `model ${m.id}`, ids, issues);
   });
   papers.forEach(p => {

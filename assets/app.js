@@ -195,6 +195,60 @@
   const miniModel = m => '<a class="mini fam-' + m.family + '" href="#/model/' + m.id + '"><strong>' + esc(m.name) + '</strong><span>' + esc(m.dims) + ' · ' + m.year + ' · ' + ACCESS_LABEL[m.access] + '</span></a>';
   const pageHead = (eyebrow, title, lead) => '<header class="page-head"><p class="eyebrow">' + esc(eyebrow) + '</p><h1 id="page-title" tabindex="-1">' + title + '</h1>' + (lead ? '<p class="lead">' + inline(lead) + '</p>' : '') + '</header>';
 
+  function trainingBlock(t) {
+    if (!t) return '<p class="muted">Training details not documented yet.</p>';
+    const loss = t.loss || t.objective;
+    const rows = [
+      ['Strategy', inline(t.strategy || '')],
+      ['Pretraining task', inline(t.pretrainingTask || '—')],
+      ['Loss', esc(loss || '—')],
+      ['Pretraining data', esc(t.data || '—')]
+    ];
+    return '<p class="muted">How the model was pretrained (from the model card / primary paper).</p>' +
+      '<dl class="facts training-facts">' + rows.map(r => '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>';
+  }
+  function benchmarkPaperLink(paperId, loc) {
+    const p = PAP[paperId];
+    if (!p) return esc(loc || paperId);
+    return '<a class="plink" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.cite) + (loc ? ' · ' + esc(loc) : '') + '<span class="ext" aria-hidden="true">↗</span><span class="sr"> (opens original publication in a new tab)</span></a>';
+  }
+  function benchmarkCompareCell(b) {
+    const model = esc(b.value);
+  if (!b.baseline && (b.baselineValue == null || b.baselineValue === '')) return '<strong>' + model + '</strong>';
+    const base = b.baselineValue != null && b.baselineValue !== '' ? esc(b.baselineValue) : '—';
+    return '<strong>' + model + '</strong> <span class="muted">vs</span> ' + base + (b.baseline ? ' <span class="muted">(' + esc(b.baseline) + ')</span>' : '');
+  }
+  function renderBenchmarkTable(benchmarks) {
+    if (!benchmarks || !benchmarks.length) return '';
+    return '<div class="table-wrap"><table class="bench-table"><thead><tr>' +
+      '<th scope="col">Task</th><th scope="col">Dataset</th><th scope="col">Metric</th><th scope="col">Model vs baseline</th><th scope="col">Setting</th><th scope="col">Source</th>' +
+      '</tr></thead><tbody>' +
+      benchmarks.map(b => '<tr><td>' + inline(b.task || '') + '</td><td>' + esc(b.dataset || '—') + '</td><td>' + esc(b.metric || '') + '</td><td>' + benchmarkCompareCell(b) + '</td><td>' + inline(b.setting || '—') + '</td><td>' +
+        (b.source && b.source.paper ? benchmarkPaperLink(b.source.paper, b.source.loc) : '—') + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  }
+  function evidenceSection(m) {
+    const benches = m.benchmarks || [];
+    const primary = (m.papers || []).map(p => PAP[p]).filter(Boolean)[0];
+    if (benches.length) {
+      return '<p class="muted">Quantitative results copied from the primary publication. Open the source link to verify tables and figures.</p>' + renderBenchmarkTable(benches) +
+        '<p class="note"><a href="#/benchmarks">Browse all literature benchmarks →</a></p>';
+    }
+    const lead = primary
+      ? 'No quantitative benchmark extracted yet for this entry. See the primary paper: ' + benchmarkPaperLink(primary.id, '') + '.'
+      : 'No quantitative benchmark extracted yet for this entry.';
+    return '<div class="callout"><p>' + lead + '</p><p class="muted">FM Atlas only lists metrics when a table or figure in the cited paper gives an explicit value (no estimation).</p></div>';
+  }
+  function collectBenchmarkRows() {
+    const rows = [];
+    KB.models.forEach(m => {
+      (m.benchmarks || []).forEach(b => {
+        rows.push({ m, b });
+      });
+    });
+    return rows;
+  }
+
   /* ------------------------------------------------------------------ pages */
   function pageHome() {
     const ov = KB.overview;
@@ -429,14 +483,14 @@
       '<div class="head-actions"><label class="chk pill"><input type="checkbox" data-cmp="' + m.id + '"' + (cmp.indexOf(m.id) >= 0 ? ' checked' : '') + '> Add to comparison</label>' + favBtn(m.id) +
       (relIds.length ? '<a class="btn" href="#/compare/' + cmpIds + '">Compare with related</a>' : '') +
       links.map(l => '<a class="btn ghost" href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer">' + l[0] + ' ↗<span class="sr"> (opens in a new tab)</span></a>').join('') + '</div></header>' +
-      jump([['sec-arch', 'Architecture'], ['sec-train', 'Training strategy'], ['sec-apps', 'Applications'], ['sec-rad', 'Radiomics'], ['sec-papers', 'Papers'], ['sec-rel', 'Related models']]) +
+      jump([['sec-arch', 'Architecture'], ['sec-train', 'Training strategy'], ['sec-evidence', 'Literature performance'], ['sec-apps', 'Applications'], ['sec-rad', 'Radiomics'], ['sec-papers', 'Papers'], ['sec-rel', 'Related models']]) +
       '<div class="fam-' + m.family + '">' +
       section('sec-arch', 'Architecture', archDiagram(m.arch) + (m.archNote ? '<p class="muted">' + inline(m.archNote) + '</p>' : '') +
         expander('Technical details', '<dl class="facts"><div><dt>Organisation</dt><dd>' + esc(m.org) + '</dd></div><div><dt>Parameters</dt><dd>' + esc(m.params) + '</dd></div><div><dt>Modality / domain</dt><dd>' + esc(m.domain.join('; ')) + '</dd></div><div><dt>Licence</dt><dd>' + esc(m.license) + '</dd></div><div><dt>Access</dt><dd>' + ACCESS_LABEL[m.access] + ' — ' + ACCESS_HELP[m.access] + '</dd></div></dl>' + (m.caveats ? '<p class="callout warn"><strong>Caveat.</strong> ' + inline(m.caveats) + '</p>' : ''))) +
-      section('sec-train', 'Training strategy',
-        '<p>' + inline(m.training.strategy) + '</p><dl class="facts"><div><dt>Objective</dt><dd>' + esc(m.training.objective) + '</dd></div><div><dt>Pretraining data</dt><dd>' + esc(m.training.data) + '</dd></div></dl>' +
+      section('sec-train', 'Training strategy', trainingBlock(m.training) +
         '<h3 class="label">Concepts used <small>(click a term for the explanation)</small></h3><div class="chips">' + (m.concepts || []).map(conceptChip).join('') + '</div>' +
         expander('What do these concepts mean here?', '<ul class="defs">' + (m.concepts || []).filter(c => CON[c]).map(c => '<li><strong>' + esc(CON[c].term) + '.</strong> ' + esc(plain(CON[c].short)) + ' <a href="#/glossary/' + c + '">Full explanation →</a></li>').join('') + '</ul>')) +
+      section('sec-evidence', 'Reported performance (from literature)', evidenceSection(m)) +
       section('sec-apps', 'Applications', '<ul class="bullets">' + (m.applications || []).map(a => '<li>' + inline(a) + '</li>').join('') + '</ul>') +
       section('sec-rad', 'Relevance for radiomics', '<div class="callout">' + dots(m.radiomics.score) + ' <strong>' + ['Low', 'Limited', 'Good', 'High'][m.radiomics.score] + ' relevance</strong><p>' + inline(m.radiomics.text) + '</p><p><a href="#/radiomics">See how this family fits a radiomics pipeline →</a> · <a href="#/family/' + m.family + '">About ' + esc(f.short) + '</a></p></div>') +
       section('sec-papers', 'Associated papers <small>(open in a new tab)</small>', '<div class="grid g2">' + (m.papers || []).filter(p => PAP[p]).map(p => paperCard(PAP[p])).join('') + '</div>') +
@@ -461,8 +515,17 @@
       ['Architecture', m => esc(m.arch.map(s => [].concat(s).join(' + ')).join(' → ')), m => m.arch.join()],
       ['Parameters', m => esc(m.params), m => m.params],
       ['Training strategy', m => inline(m.training.strategy), m => m.training.strategy],
-      ['Objective', m => esc(m.training.objective), m => m.training.objective],
+      ['Pretraining task', m => inline((m.training && m.training.pretrainingTask) || '—'), m => (m.training && m.training.pretrainingTask) || ''],
+      ['Loss', m => esc((m.training && (m.training.loss || m.training.objective)) || '—'), m => (m.training && (m.training.loss || m.training.objective)) || ''],
       ['Pretraining data', m => esc(m.training.data), m => m.training.data],
+      ['Literature benchmark', m => {
+        const b = (m.benchmarks || [])[0];
+        if (!b) return '<span class="muted">Not extracted</span>';
+        return esc(b.metric) + ' ' + esc(b.value) + (b.dataset ? ' <span class="muted">(' + esc(b.dataset) + ')</span>' : '');
+      }, m => {
+        const b = (m.benchmarks || [])[0];
+        return b ? [b.metric, b.value, b.dataset, b.task].filter(Boolean).join(' ') : '';
+      }],
       ['Access', m => accessBadge(m), m => m.access],
       ['Licence', m => esc(m.license), m => m.license],
       ['Applications', m => '<ul>' + (m.applications || []).map(a => '<li>' + inline(a) + '</li>').join('') + '</ul>', m => (m.applications || []).join()],
@@ -486,6 +549,49 @@
       cmp = ids.length ? ids : cmp; store.set('cmp', cmp); updateTray();
     }
     return { title: 'Compare models', crumbs: [['Model database', '#/models'], ['Compare', null]], html, mount };
+  }
+
+  /* ---- literature benchmarks (aggregated) ---- */
+  let BF = { q: '', fam: [], dims: [] };
+  function pageBenchmarks(q) {
+    BF = { q: (q && q.get('q')) || '', fam: split(q && q.get('family')), dims: split(q && q.get('dims')) };
+    const dimOpts = ['2D', '3D'];
+    const html = pageHead('Literature benchmarks', 'Literature benchmarks',
+        'Sourced performance numbers from primary publications only. Each row links back to the model entry and the cited table or figure.') +
+      '<div class="controls" role="search" aria-label="Benchmark filters">' +
+      '<div class="search-row"><label class="sr" for="bq">Search benchmarks</label><input id="bq" type="search" placeholder="Task, dataset, metric, model…" autocomplete="off"></div>' +
+      '<fieldset class="facet"><legend>Family</legend>' + KB.families.filter(f => f.core).map(f => '<button type="button" class="toggle" data-bf="fam" data-val="' + f.id + '" aria-pressed="false">' + esc(f.short) + '</button>').join('') + '</fieldset>' +
+      '<fieldset class="facet"><legend>Input</legend>' + dimOpts.map(d => '<button type="button" class="toggle" data-bf="dims" data-val="' + d + '" aria-pressed="false">' + d + '</button>').join('') + '</fieldset>' +
+      '<div class="result-bar"><p id="bcount" aria-live="polite"></p><button type="button" class="link-btn" id="breset">Reset filters</button></div></div>' +
+      '<div id="bresults"></div>';
+    function render() {
+      const toks = norm(BF.q).split(/\s+/).filter(Boolean);
+      const all = collectBenchmarkRows();
+      let r = all.filter(({ m, b }) => (!BF.fam.length || BF.fam.indexOf(m.family) >= 0) && (!BF.dims.length || BF.dims.indexOf(m.dims) >= 0) &&
+        toks.every(t => norm([m.name, m.id, b.task, b.dataset, b.metric, b.value, b.setting, b.baseline].join(' ')).indexOf(t) >= 0));
+      $('#bcount').textContent = r.length + ' benchmark row(s) from ' + uniq(r.map(x => x.m.id)).length + ' models';
+      if (!r.length) {
+        $('#bresults').innerHTML = '<div class="empty"><p><strong>No benchmark row matches.</strong> Try fewer filters, or pick a model that already has sourced metrics.</p></div>';
+      } else {
+        $('#bresults').innerHTML = '<div class="table-wrap"><table class="bench-table bench-agg"><thead><tr>' +
+          '<th scope="col">Model</th><th scope="col">Task</th><th scope="col">Dataset</th><th scope="col">Metric</th><th scope="col">Model vs baseline</th><th scope="col">Setting</th><th scope="col">Source</th>' +
+          '</tr></thead><tbody>' +
+          r.map(({ m, b }) => '<tr class="fam-' + m.family + '"><td><a href="#/model/' + m.id + '">' + esc(m.name) + '</a><br><span class="muted">' + esc(FAM[m.family].short) + ' · ' + esc(m.dims) + '</span></td>' +
+            '<td>' + inline(b.task || '') + '</td><td>' + esc(b.dataset || '—') + '</td><td>' + esc(b.metric || '') + '</td><td>' + benchmarkCompareCell(b) + '</td><td>' + inline(b.setting || '—') + '</td><td>' +
+            (b.source && b.source.paper ? benchmarkPaperLink(b.source.paper, b.source.loc) : '—') + '</td></tr>').join('') + '</tbody></table></div>';
+      }
+      $$('[data-bf]').forEach(btn => btn.setAttribute('aria-pressed', String(BF[btn.getAttribute('data-bf')].indexOf(btn.getAttribute('data-val')) >= 0)));
+      const p = []; if (BF.q) p.push('q=' + encodeURIComponent(BF.q)); if (BF.fam.length) p.push('family=' + BF.fam.join(',')); if (BF.dims.length) p.push('dims=' + BF.dims.join(','));
+      history.replaceState(null, '', '#/benchmarks' + (p.length ? '?' + p.join('&') : ''));
+    }
+    function mount() {
+      $('#bq').value = BF.q;
+      let t; $('#bq').addEventListener('input', e => { BF.q = e.target.value; clearTimeout(t); t = setTimeout(render, 120); });
+      $$('[data-bf]').forEach(b => b.addEventListener('click', () => { const k = b.getAttribute('data-bf'), v = b.getAttribute('data-val'), i = BF[k].indexOf(v); if (i >= 0) BF[k].splice(i, 1); else BF[k].push(v); render(); }));
+      $('#breset').addEventListener('click', () => { BF = { q: '', fam: [], dims: [] }; $('#bq').value = ''; render(); });
+      render();
+    }
+    return { title: 'Literature benchmarks', crumbs: [['Literature benchmarks', null]], html, mount };
   }
 
   /* ---- papers ---- */
@@ -633,7 +739,7 @@
       concept: '{ id: "concept-id", term: "Display name", short: "One-sentence definition for the popover.",\n  long: "Longer explanation.\\n\\n- list item", related: ["embedding"], families: ["ssl"], papers: [] }'
     };
     const mdTpl = {
-      model: '---\nid: my-model\nname: My Model\nfamily: ssl\nyear: 2026\nsummary: "One sentence."\nconcepts: [contrastive-learning]\npapers: [paper-id]\nradiomics:\n  score: 2\n  text: "…"\n---\n\n## Architecture note\n\nOptional text with [[contrastive-learning]] links.\n\n## Caveats\n\nLimitations for your cohort.',
+      model: '---\nid: my-model\nname: My Model\nfamily: ssl\nyear: 2026\nsummary: "One sentence."\ntraining:\n  strategy: "Short SSL summary with [[contrastive-learning]] link."\n  pretrainingTask: "Exact pretext (what is optimized on unlabeled data)."\n  loss: "InfoNCE"\n  data: "Dataset scale"\nbenchmarks:\n  - task: "Downstream task name"\n    dataset: "Benchmark cohort"\n    metric: AUC\n    value: "0.82"\n    baseline: "Supervised ResNet-50"\n    baselineValue: "0.71"\n    setting: "frozen encoder + linear probe"\n    source:\n      paper: paper-id\n      loc: "Table 2"\nconcepts: [contrastive-learning]\npapers: [paper-id]\nradiomics:\n  score: 2\n  text: "…"\n---\n\n## Architecture note\n\nOptional text. **Benchmarks:** only add rows when the primary paper gives an explicit value + table/figure reference (no estimation).\n\n## Caveats\n\nLimitations for your cohort.',
       concept: '---\nid: concept-id\nterm: Display name\nshort: Popover definition.\nrelated: [embedding]\nfamilies: [ssl]\n---\n\nLong explanation with paragraphs and lists.\n\n- bullet',
       paper: '---\nid: paper-id\ncite: Author et al. 2026\ntitle: "…"\nyear: 2026\ntype: model\nfamilies: [ssl]\nurl: https://doi.org/…\nsummary: "…"\nwhy: "…"\n---',
       qa: '---\nid: short-id\ncat: Practice\nq: "Question?"\nconcepts: [embedding]\n---\n\n## Answer\n\nAnswer with [[dinov2]] and [[clip]] links.\n\n## Go deeper\n\nOptional detail.'
@@ -648,7 +754,7 @@
         '<pre><code>' + esc('diagram: {\n  src: "assets/diagrams/my-diagram.svg",\n  alt: "Accessible description of what the diagram shows",\n  caption: "Optional caption, may use [[concept-id]] links."\n}') + '</code></pre>' +
         '<ul><li>Draw with draw.io, Inkscape, PowerPoint (export as SVG) or by hand. A white background is recommended: it is kept even in dark theme.</li><li>Prefer redrawing a figure from a paper rather than copying it (copyright), and cite the paper in the caption or link it with <code>{{p:paper-id}}</code>.</li><li>If the file is missing, the page shows a note with the expected path instead of a broken image, and the check below flags a missing <code>src</code> or <code>alt</code>.</li></ul>') +
       section('ab-check', 'Data consistency check', issues.length ? '<div class="callout warn"><p><strong>' + issues.length + ' issue(s)</strong> found:</p><ul>' + issues.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div>' : '<div class="callout ok"><p><strong>All cross-references resolve.</strong> Every model, paper, concept, family and Q&A link points to an existing entry.</p></div>') +
-      section('ab-notes', 'Notes on accuracy', '<ul><li>Model summaries (data sizes, architectures, licences) were compiled from the cited papers and model cards. Licences and access terms change: check the model card before using a model.</li><li>Paper links point to the original publication (journal DOI or arXiv). Open them in a new tab to verify details.</li><li>The radiomics-relevance rating (0–3) is an editorial judgement for CT / oncology-style radiomics experiments, not a benchmark result.</li><li>Your shortlist, comparison selection, family-table columns and checklist progress are stored in the browser only.</li></ul>') +
+      section('ab-notes', 'Notes on accuracy', '<ul><li>Model summaries (data sizes, architectures, licences) were compiled from the cited papers and model cards. Licences and access terms change: check the model card before using a model.</li><li><strong>Literature benchmarks</strong> (<code>benchmarks:</code> in model front matter) list numbers copied from primary papers only, with <code>source.paper</code> + <code>source.loc</code> (table, figure or section). If no explicit metric is extracted yet, the model page says so — never invent values.</li><li>Paper links point to the original publication (journal DOI or arXiv). Open them in a new tab to verify details.</li><li>The radiomics-relevance rating (0–3) is an editorial judgement for CT / oncology-style radiomics experiments, not a benchmark result.</li><li>Your shortlist, comparison selection, family-table columns and checklist progress are stored in the browser only.</li></ul>') +
       section('ab-keys', 'Keyboard shortcuts', '<ul><li><kbd>/</kbd> focus the global search</li><li><kbd>Esc</kbd> close a popover or search results</li><li><kbd>Tab</kbd> / <kbd>Enter</kbd> activate glossary terms and cards</li></ul>');
     return { title: 'About', crumbs: [['About', null]], html };
   }
@@ -679,6 +785,15 @@
       (m.concepts || []).forEach(c => need(CON[c], w + ': unknown concept ' + c));
       (m.papers || []).forEach(p => need(PAP[p], w + ': unknown paper ' + p));
       (m.related || []).forEach(r => need(MOD[r.id], w + ': unknown related model ' + r.id));
+      (m.benchmarks || []).forEach((b, i) => {
+        const bw = w + ' benchmarks[' + i + ']';
+        need(b && typeof b === 'object', bw + ': must be an object');
+        if (!b) return;
+        ['task', 'metric', 'value', 'source'].forEach(f => need(b[f] != null && String(b[f]).trim(), bw + ': missing ' + f));
+        need(b.source && PAP[b.source.paper], bw + ': unknown source.paper');
+        need(b.source && b.source.loc && String(b.source.loc).trim(), bw + ': missing source.loc');
+        if (b.baselineValue != null && b.baselineValue !== '') need(b.baseline && String(b.baseline).trim(), bw + ': baselineValue without baseline');
+      });
       scan(m, w);
     });
     KB.papers.forEach(p => { need(/^https?:\/\//.test(p.url || ''), 'paper ' + p.id + ': invalid url'); (p.families || []).forEach(f => need(FAM[f] || f === 'radiomics', 'paper ' + p.id + ': unknown family ' + f)); scan(p, 'paper ' + p.id); });
@@ -705,7 +820,7 @@
     try {
       page = ({
         home: () => pageHome(), families: () => pageFamilies(), family: () => pageFamily(a), models: () => pageModels(r.query), model: () => pageModel(a),
-        compare: () => pageCompare(a || cmp.join(',')), papers: () => pagePapers(r.query, a), radiomics: () => pageRadiomics(), qa: () => pageQA(r.query, a),
+        compare: () => pageCompare(a || cmp.join(',')), benchmarks: () => pageBenchmarks(r.query), papers: () => pagePapers(r.query, a), radiomics: () => pageRadiomics(), qa: () => pageQA(r.query, a),
         glossary: () => pageGlossary(a), about: () => pageAbout()
       }[key] || pageNotFound)();
     } catch (e) { console.error(e); page = { title: 'Error', crumbs: [], html: '<h1 id="page-title" tabindex="-1">Something went wrong</h1><p>' + esc(e.message) + '</p>' }; }
@@ -832,6 +947,7 @@
   const sInput = $('#gsearch'), sOut = $('#gresults');
   const SIDX = [].concat(
     KB.models.map(m => ({ type: 'Model', title: m.name, sub: FAM[m.family].short + ' · ' + m.year, href: '#/model/' + m.id, hay: norm(m.name + ' ' + m.summary + ' ' + m.org) })),
+    [{ type: 'Page', title: 'Literature benchmarks', sub: 'Sourced metrics from primary papers', href: '#/benchmarks', hay: norm('literature benchmarks sourced performance metrics table') }],
     KB.concepts.map(c => ({ type: 'Concept', title: c.term, sub: plain(c.short), href: '#/glossary/' + c.id, hay: norm(c.term + ' ' + c.short) })),
     KB.papers.map(p => ({ type: 'Paper', title: p.title, sub: p.cite + ' · ' + p.venue, href: '#/papers/' + p.id, hay: norm(p.title + ' ' + p.authors + ' ' + p.venue) })),
     KB.qa.map(q => ({ type: 'Q&A', title: q.q, sub: q.cat, href: '#/qa/' + q.id, hay: norm(q.q + ' ' + plain(q.a)) })),
@@ -870,6 +986,7 @@
     '<ul><li><a href="#/" data-nav="home">Overview</a></li>' +
     '<li><a href="#/families" data-nav="families">Model families</a><ul>' + CORE.map(f => '<li><a href="#/family/' + f.id + '" data-nav="family/' + f.id + '">' + esc(f.short) + '</a></li>').join('') + '<li><a href="#/family/seg" data-nav="family/seg" class="adjacent">Segmentation FMs <small>(adjacent)</small></a></li></ul></li>' +
     '<li><a href="#/models" data-nav="models">Model database</a></li>' +
+    '<li><a href="#/benchmarks" data-nav="benchmarks">Literature benchmarks</a></li>' +
     '<li><a href="#/papers" data-nav="papers">Scientific papers</a></li>' +
     '<li><a href="#/radiomics" data-nav="radiomics">Radiomics applications</a></li>' +
     '<li><a href="#/qa" data-nav="qa">Q&amp;A</a></li>' +

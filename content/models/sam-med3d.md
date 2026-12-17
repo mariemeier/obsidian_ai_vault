@@ -21,6 +21,9 @@ arch:
   - - 3D mask
 training:
   strategy: Supervised training of a 3D SAM-style model on SA-Med3D-140K.
+  pretrainingTask: "Dice + cross-entropy"
+  loss: "Dice + cross-entropy"
+
   objective: Dice + cross-entropy
   data: SA-Med3D-140K (~22k volumes, ~143k masks)
 concepts:
@@ -30,6 +33,8 @@ access: open
 license: Apache-2.0
 links:
   code: https://github.com/uni-medical/SAM-Med3D
+benchmarks: []
+
 papers:
   - sam-med3d
 applications:

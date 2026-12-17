@@ -20,6 +20,9 @@ arch:
   - - Contrastive loss
 training:
   strategy: "[[contrastive-learning|Contrastive]] fine-tuning of CLIP on OpenPath."
+  pretrainingTask: "InfoNCE"
+  loss: "InfoNCE"
+
   objective: InfoNCE
   data: "OpenPath: ~200k pathology image–text pairs"
 concepts:
@@ -33,6 +36,8 @@ access: open
 license: Open (see model card)
 links:
   weights: https://huggingface.co/vinid/plip
+benchmarks: []
+
 papers:
   - plip
 applications:

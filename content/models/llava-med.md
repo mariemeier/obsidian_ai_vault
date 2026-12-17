@@ -20,11 +20,32 @@ arch:
   - - LLM decoder
   - - Answer
 training:
-  strategy: >-
-    Stage 1: biomedical concept alignment of the [[projector]] on PMC captions. Stage 2: [[instruction-tuning]] on
-    synthetic multi-turn conversations.
-  objective: Next-token prediction
-  data: PMC-15M captions + synthetic instruction data
+  strategy: Two-stage curriculum on PMC captions then GPT-4 synthetic conversations (Stage 1 alignment, Stage 2 [[instruction-tuning]]).
+  pretrainingTask: Stage 1 — caption-style alignment of vision encoder to LLM; Stage 2 — follow multimodal chat instructions.
+  loss: Causal next-token prediction on multimodal sequences
+  objective: Causal next-token prediction on multimodal sequences
+  data: PMC-15M captions + 60K synthetic instruction conversations (60K-IM)
+benchmarks:
+  - task: Radiology VQA (closed-set questions)
+    dataset: VQA-RAD
+    metric: accuracy (%)
+    value: "87.11"
+    baseline: BiomedCLIP
+    baselineValue: "82.05"
+    setting: Fine-tuned LLaVA-Med (BioMedCLIP vision encoder; Table 4a)
+    source:
+      paper: llava-med
+      loc: Table 4a
+  - task: Biomedical visual chat (GPT-4 relative score)
+    dataset: In-house biomedical visual conversation eval
+    metric: GPT-4 relative score (%)
+    value: "50.2"
+    baseline: LLaVA (general domain)
+    baselineValue: "49.4"
+    setting: Best 60K-IM model vs general LLaVA (Table 1)
+    source:
+      paper: llava-med
+      loc: Table 1
 concepts:
   - multimodal-fusion
   - projector

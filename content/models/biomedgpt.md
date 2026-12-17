@@ -24,6 +24,9 @@ training:
   strategy: >-
     Multi-task pretraining and [[instruction-tuning|instruction-style tuning]] in an OFA-like unified
     sequence-to-sequence framework.
+  pretrainingTask: "Sequence-to-sequence next-token prediction"
+  loss: "Sequence-to-sequence next-token prediction"
+
   objective: Sequence-to-sequence next-token prediction
   data: Multi-source biomedical image–text corpora
 concepts:
@@ -35,6 +38,8 @@ access: open
 license: Non-commercial / academic
 links:
   code: https://github.com/taokz/BiomedGPT
+benchmarks: []
+
 papers:
   - biomedgpt
 applications:

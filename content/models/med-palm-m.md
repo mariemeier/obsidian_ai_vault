@@ -23,6 +23,9 @@ training:
   strategy: >-
     Instruction-style [[fine-tuning]] of PaLM-E on MultiMedBench, a benchmark covering radiology, pathology, dermatology
     and genomics.
+  pretrainingTask: "Next-token prediction"
+  loss: "Next-token prediction"
+
   objective: Next-token prediction
   data: MultiMedBench
 concepts:
@@ -34,6 +37,8 @@ concepts:
 access: closed
 license: Not released
 links: {}
+benchmarks: []
+
 papers:
   - med-palm-m
 applications:

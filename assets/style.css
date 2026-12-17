@@ -312,4 +312,10 @@ thead th { position: sticky; top: 0; background: var(--surface-2); z-index: 3; }
   .jump { position: static; }
   .arch { flex-direction: column; align-items: stretch; } .arch-arrow { transform: rotate(90deg); align-self: center; }
 }
+.bench-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.bench-table th, .bench-table td { border: 1px solid var(--border); padding: .45rem .55rem; vertical-align: top; text-align: left; }
+.bench-table th { background: var(--surface-2); font-weight: 600; }
+.bench-table tbody tr:hover { background: var(--surface-2); }
+.bench-agg td:first-child { min-width: 10rem; }
+.training-facts dt { font-weight: 600; }
 @media print { .topbar, .sidebar, .tray, .jump, .controls { display: none !important; } .shell { display: block; } details { display: block; } }

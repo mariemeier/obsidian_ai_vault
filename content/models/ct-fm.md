@@ -20,11 +20,22 @@ arch:
   - - Contrastive objective
   - - Volume / region embeddings
 training:
-  strategy: >-
-    Label-agnostic [[contrastive-learning|contrastive]] pretraining on a large pool of public CT scans, then
-    [[frozen-encoder|frozen]] or fine-tuned use.
-  objective: Contrastive (SimCLR-style)
-  data: ~148k public CT scans
+  strategy: Label-agnostic 3D [[contrastive-learning|contrastive]] pretraining on public chest CT, then frozen or fine-tuned downstream use.
+  pretrainingTask: Match augmented 3D crops from the same volume as positives; contrast with other volumes in the batch.
+  loss: NT-Xent / SimCLR-style contrastive loss
+  objective: NT-Xent / SimCLR-style contrastive loss
+  data: ~148,000 CT scans (Imaging Data Commons)
+benchmarks:
+  - task: Whole-body organ / structure segmentation (TotalSegmentator)
+    dataset: TotalSegmentator (Merlin split)
+    metric: mean Dice
+    value: "0.9058"
+    baseline: Architectural baseline (same split)
+    baselineValue: "0.9017"
+    setting: CT-FM pretrained encoder + segmentation head (vs Merlin 0.862 on same comparison)
+    source:
+      paper: ctfm
+      loc: Figure 2 (main text)
 concepts:
   - self-supervised-learning
   - contrastive-learning

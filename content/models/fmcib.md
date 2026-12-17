@@ -20,11 +20,30 @@ arch:
   - - Lesion embedding
   - - Linear / logistic / Cox model
 training:
-  strategy: >-
-    SimCLR-style [[contrastive-learning]]: two augmented views of the same lesion patch are positives, other lesions are
-    negatives. Needs a lesion location, not a full mask.
-  objective: Contrastive (InfoNCE)
+  strategy: SimCLR-style [[contrastive-learning]] on 3D lesion patches (two augmented views per lesion).
+  pretrainingTask: Pull together embeddings of two augmented crops from the same lesion; push apart different lesions.
+  loss: InfoNCE (NT-Xent) contrastive loss
+  objective: InfoNCE (NT-Xent) contrastive loss
   data: 11,467 annotated CT lesions (DeepLesion)
+benchmarks:
+  - task: Lung nodule malignancy prediction (use case 2)
+    dataset: LUNA16 test subset (n = 170)
+    metric: AUC
+    value: "0.944"
+    baseline: Med3D (fine-tuned)
+    baselineValue: "0.917"
+    setting: Fine-tuned foundation model, 100% training labels
+    source:
+      paper: fmcib
+      loc: Fig. 2e,f (main text)
+  - task: 2-year overall survival classification (NSCLC)
+    dataset: LUNG1 (n = 420)
+    metric: AUC
+    value: "0.638"
+    setting: Frozen encoder features + linear classifier (Foundation features)
+    source:
+      paper: fmcib
+      loc: Fig. 3a
 concepts:
   - self-supervised-learning
   - contrastive-learning

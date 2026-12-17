@@ -18,10 +18,27 @@
     ["Contrastive loss"]
   ],
   training: {
-    strategy: "[[contrastive-learning|Contrastive]] pretraining with a biomedical text encoder (PubMedBERT) and domain-adapted tokenization on PMC-15M.",
-    objective: "Symmetric InfoNCE",
+    strategy: "OpenCLIP-style [[contrastive-learning]] with PubMedBERT text encoder on PMC-15M figure–caption pairs.",
+    pretrainingTask: "Maximize similarity between matched figure and caption embeddings in a shared latent space.",
+    loss: "Symmetric image–text InfoNCE (CLIP loss)",
+    objective: "Symmetric image–text InfoNCE (CLIP loss)",
     data: "PMC-15M (15M figure–caption pairs)"
   },
+  benchmarks: [
+    {
+      task: "PMC-15M held-out validation retrieval",
+      dataset: "PMC-15M validation split",
+      metric: "image-to-text R@1 (%)",
+      value: "89.36",
+      baseline: "OpenAI CLIP ViT-B/16 (WIT-400M)",
+      baselineValue: "11.65",
+      setting: "BiomedCLIP ViT-B/16-448-PMB/256 (Table 6)",
+      source: {
+        paper: "biomedclip",
+        loc: "Table 6"
+      }
+    }
+  ],
   concepts: [
     "contrastive-learning",
     "zero-shot",
@@ -82,6 +99,8 @@
   ],
   training: {
     strategy: "Multi-task pretraining and [[instruction-tuning|instruction-style tuning]] in an OFA-like unified sequence-to-sequence framework.",
+    pretrainingTask: "Sequence-to-sequence next-token prediction",
+    loss: "Sequence-to-sequence next-token prediction",
     objective: "Sequence-to-sequence next-token prediction",
     data: "Multi-source biomedical image–text corpora"
   },
@@ -91,6 +110,7 @@
   links: {
     code: "https://github.com/taokz/BiomedGPT"
   },
+  benchmarks: [],
   papers: ["biomedgpt"],
   applications: [
     "Image captioning and VQA",
@@ -126,6 +146,8 @@
   ],
   training: {
     strategy: "[[contrastive-learning|Contrastive]] alignment of (current, prior) image pairs with report text, plus language-modeling objectives that exploit temporal references.",
+    pretrainingTask: "Contrastive + masked language modeling",
+    loss: "Contrastive + masked language modeling",
     objective: "Contrastive + masked language modeling",
     data: "MIMIC-CXR image sequences and reports"
   },
@@ -141,6 +163,7 @@
   links: {
     weights: "https://huggingface.co/microsoft/BiomedVLP-BioViL-T"
   },
+  benchmarks: [],
   papers: ["biovil-t", "biovil"],
   applications: [
     "Phrase grounding and report-aware progression analysis",
@@ -186,6 +209,8 @@
   ],
   training: {
     strategy: "Pretrain the clinical LLM, train vision encoder and bridge, then [[instruction-tuning]] on a large chest-X-ray instruction set.",
+    pretrainingTask: "Next-token prediction",
+    loss: "Next-token prediction",
     objective: "Next-token prediction",
     data: "CheXinstruct (millions of instruction pairs)"
   },
@@ -202,6 +227,7 @@
   links: {
     weights: "https://huggingface.co/StanfordAIMI/CheXagent-8b"
   },
+  benchmarks: [],
   papers: ["chexagent"],
   applications: [
     "CXR report and finding generation",
@@ -242,10 +268,38 @@
     ["Contrastive loss"]
   ],
   training: {
-    strategy: "[[contrastive-learning|Contrastive]] fine-tuning of CLIP on image–report pairs, then [[zero-shot]] inference with 'pathology' vs 'no pathology' prompt pairs.",
-    objective: "InfoNCE",
+    strategy: "CLIP-style [[contrastive-learning]] on chest X-ray / report pairs, then [[zero-shot]] prompt scoring.",
+    pretrainingTask: "Align image and text embeddings for paired MIMIC-CXR studies and report impressions.",
+    loss: "Symmetric image–text contrastive (InfoNCE) loss",
+    objective: "Symmetric image–text contrastive (InfoNCE) loss",
     data: "MIMIC-CXR image–report pairs"
   },
+  benchmarks: [
+    {
+      task: "Mean CheXpert pathology classification",
+      dataset: "CheXpert",
+      metric: "mean AUC",
+      value: "0.889",
+      setting: "Zero-shot (no chest labels used in training)",
+      source: {
+        paper: "chexzero",
+        loc: "Table 1"
+      }
+    },
+    {
+      task: "Pleural effusion detection",
+      dataset: "CheXpert",
+      metric: "AUC",
+      value: "0.932",
+      baseline: "MoCo-CXR (1% labels)",
+      baselineValue: "0.885",
+      setting: "Zero-shot vs label-efficient baseline (Table 3)",
+      source: {
+        paper: "chexzero",
+        loc: "Table 3"
+      }
+    }
+  ],
   concepts: ["contrastive-learning", "zero-shot", "embedding", "vlm"],
   access: "open",
   license: "Open (see repository)",
@@ -292,6 +346,8 @@
   ],
   training: {
     strategy: "Batch-wise [[contrastive-learning]]: each image must pick its own caption among all captions in the batch, and vice versa.",
+    pretrainingTask: "Symmetric InfoNCE",
+    loss: "Symmetric InfoNCE",
     objective: "Symmetric InfoNCE",
     data: "~400M web image–text pairs"
   },
@@ -309,6 +365,7 @@
   links: {
     code: "https://github.com/openai/CLIP"
   },
+  benchmarks: [],
   papers: ["clip"],
   applications: [
     "Zero-shot classification by text prompts",
@@ -353,6 +410,8 @@
   ],
   training: {
     strategy: "CoCa-style: [[contrastive-learning|contrastive]] image–text alignment plus an autoregressive captioning loss.",
+    pretrainingTask: "Contrastive + captioning",
+    loss: "Contrastive + captioning",
     objective: "Contrastive + captioning",
     data: "~1.17M pathology image–caption pairs"
   },
@@ -370,6 +429,7 @@
     code: "https://github.com/mahmoodlab/CONCH",
     weights: "https://huggingface.co/MahmoodLab/CONCH"
   },
+  benchmarks: [],
   papers: ["conch"],
   applications: [
     "Zero-shot slide and tile classification",
@@ -412,6 +472,8 @@
   ],
   training: {
     strategy: "Connect the pretrained CT-CLIP encoder to an LLM and [[instruction-tuning|instruction-tune]] on question–answer pairs generated from CT-RATE reports.",
+    pretrainingTask: "Next-token prediction",
+    loss: "Next-token prediction",
     objective: "Next-token prediction",
     data: "CT-RATE-derived Q&A (millions of pairs)"
   },
@@ -428,6 +490,7 @@
   links: {
     code: "https://github.com/ibrahimethemhamamci/CT-CHAT"
   },
+  benchmarks: [],
   papers: ["ct-rate"],
   applications: ["Chest-CT visual question answering", "Report-style summaries"],
   radiomics: {
@@ -468,10 +531,27 @@
     ["Contrastive loss"]
   ],
   training: {
-    strategy: "[[contrastive-learning|Contrastive]] alignment of 3D CT volumes with their reports, released with the CT-RATE dataset.",
-    objective: "InfoNCE",
+    strategy: "3D [[contrastive-learning]] between chest CT volumes and paired radiology report text (CT-RATE).",
+    pretrainingTask: "Pull volume and report embeddings together for paired CT-RATE studies; repel mismatched pairs.",
+    loss: "Cosine similarity contrastive loss (CLIP-style)",
+    objective: "Cosine similarity contrastive loss (CLIP-style)",
     data: "CT-RATE: ~25k chest CT volumes with reports"
   },
+  benchmarks: [
+    {
+      task: "Pleural effusion detection",
+      dataset: "CT-RATE internal validation",
+      metric: "AUROC",
+      value: "0.92",
+      baseline: "Supervised (baseline)",
+      baselineValue: "0.71",
+      setting: "Zero-shot CT-CLIP (prompt 7; vs supervised baseline)",
+      source: {
+        paper: "ct-rate",
+        loc: "Figure 5a (internal validation)"
+      }
+    }
+  ],
   concepts: [
     "contrastive-learning",
     "zero-shot",
@@ -530,10 +610,27 @@
     ["Volume / region embeddings"]
   ],
   training: {
-    strategy: "Label-agnostic [[contrastive-learning|contrastive]] pretraining on a large pool of public CT scans, then [[frozen-encoder|frozen]] or fine-tuned use.",
-    objective: "Contrastive (SimCLR-style)",
-    data: "~148k public CT scans"
+    strategy: "Label-agnostic 3D [[contrastive-learning|contrastive]] pretraining on public chest CT, then frozen or fine-tuned downstream use.",
+    pretrainingTask: "Match augmented 3D crops from the same volume as positives; contrast with other volumes in the batch.",
+    loss: "NT-Xent / SimCLR-style contrastive loss",
+    objective: "NT-Xent / SimCLR-style contrastive loss",
+    data: "~148,000 CT scans (Imaging Data Commons)"
   },
+  benchmarks: [
+    {
+      task: "Whole-body organ / structure segmentation (TotalSegmentator)",
+      dataset: "TotalSegmentator (Merlin split)",
+      metric: "mean Dice",
+      value: "0.9058",
+      baseline: "Architectural baseline (same split)",
+      baselineValue: "0.9017",
+      setting: "CT-FM pretrained encoder + segmentation head (vs Merlin 0.862 on same comparison)",
+      source: {
+        paper: "ctfm",
+        loc: "Figure 2 (main text)"
+      }
+    }
+  ],
   concepts: [
     "self-supervised-learning",
     "contrastive-learning",
@@ -587,6 +684,8 @@
   ],
   training: {
     strategy: "[[self-distillation]] with an image-level (DINO) and a patch-level (iBOT) objective on a curated dataset.",
+    pretrainingTask: "DINO + iBOT + KoLeo regularizer",
+    loss: "DINO + iBOT + KoLeo regularizer",
     objective: "DINO + iBOT + KoLeo regularizer",
     data: "LVD-142M curated natural images"
   },
@@ -604,6 +703,7 @@
   links: {
     code: "https://github.com/facebookresearch/dinov2"
   },
+  benchmarks: [],
   papers: ["dinov2", "dino"],
   applications: [
     "Frozen feature extractor for 2D slices or ROI crops",
@@ -649,10 +749,38 @@
     ["Linear / logistic / Cox model"]
   ],
   training: {
-    strategy: "SimCLR-style [[contrastive-learning]]: two augmented views of the same lesion patch are positives, other lesions are negatives. Needs a lesion location, not a full mask.",
-    objective: "Contrastive (InfoNCE)",
+    strategy: "SimCLR-style [[contrastive-learning]] on 3D lesion patches (two augmented views per lesion).",
+    pretrainingTask: "Pull together embeddings of two augmented crops from the same lesion; push apart different lesions.",
+    loss: "InfoNCE (NT-Xent) contrastive loss",
+    objective: "InfoNCE (NT-Xent) contrastive loss",
     data: "11,467 annotated CT lesions (DeepLesion)"
   },
+  benchmarks: [
+    {
+      task: "Lung nodule malignancy prediction (use case 2)",
+      dataset: "LUNA16 test subset (n = 170)",
+      metric: "AUC",
+      value: "0.944",
+      baseline: "Med3D (fine-tuned)",
+      baselineValue: "0.917",
+      setting: "Fine-tuned foundation model, 100% training labels",
+      source: {
+        paper: "fmcib",
+        loc: "Fig. 2e,f (main text)"
+      }
+    },
+    {
+      task: "2-year overall survival classification (NSCLC)",
+      dataset: "LUNG1 (n = 420)",
+      metric: "AUC",
+      value: "0.638",
+      setting: "Frozen encoder features + linear classifier (Foundation features)",
+      source: {
+        paper: "fmcib",
+        loc: "Fig. 3a"
+      }
+    }
+  ],
   concepts: [
     "self-supervised-learning",
     "contrastive-learning",
@@ -714,6 +842,8 @@
   ],
   training: {
     strategy: "Tile encoder with DINOv2 [[self-distillation]]; slide encoder pretrained with [[masked-image-modeling|masked autoencoding]] using dilated attention over thousands of tiles.",
+    pretrainingTask: "DINOv2 (tiles) + masked autoencoding (slides)",
+    loss: "DINOv2 (tiles) + masked autoencoding (slides)",
     objective: "DINOv2 (tiles) + masked autoencoding (slides)",
     data: "~1.3B tiles from ~171k slides (Providence)"
   },
@@ -731,6 +861,7 @@
     code: "https://github.com/prov-gigapath/prov-gigapath",
     weights: "https://huggingface.co/prov-gigapath/prov-gigapath"
   },
+  benchmarks: [],
   papers: ["gigapath"],
   applications: [
     "Slide-level cancer subtyping and mutation prediction",
@@ -771,10 +902,40 @@
     ["Answer"]
   ],
   training: {
-    strategy: "Stage 1: biomedical concept alignment of the [[projector]] on PMC captions. Stage 2: [[instruction-tuning]] on synthetic multi-turn conversations.",
-    objective: "Next-token prediction",
-    data: "PMC-15M captions + synthetic instruction data"
+    strategy: "Two-stage curriculum on PMC captions then GPT-4 synthetic conversations (Stage 1 alignment, Stage 2 [[instruction-tuning]]).",
+    pretrainingTask: "Stage 1 — caption-style alignment of vision encoder to LLM; Stage 2 — follow multimodal chat instructions.",
+    loss: "Causal next-token prediction on multimodal sequences",
+    objective: "Causal next-token prediction on multimodal sequences",
+    data: "PMC-15M captions + 60K synthetic instruction conversations (60K-IM)"
   },
+  benchmarks: [
+    {
+      task: "Radiology VQA (closed-set questions)",
+      dataset: "VQA-RAD",
+      metric: "accuracy (%)",
+      value: "87.11",
+      baseline: "BiomedCLIP",
+      baselineValue: "82.05",
+      setting: "Fine-tuned LLaVA-Med (BioMedCLIP vision encoder; Table 4a)",
+      source: {
+        paper: "llava-med",
+        loc: "Table 4a"
+      }
+    },
+    {
+      task: "Biomedical visual chat (GPT-4 relative score)",
+      dataset: "In-house biomedical visual conversation eval",
+      metric: "GPT-4 relative score (%)",
+      value: "50.2",
+      baseline: "LLaVA (general domain)",
+      baselineValue: "49.4",
+      setting: "Best 60K-IM model vs general LLaVA (Table 1)",
+      source: {
+        paper: "llava-med",
+        loc: "Table 1"
+      }
+    }
+  ],
   concepts: [
     "multimodal-fusion",
     "projector",
@@ -835,6 +996,8 @@
   ],
   training: {
     strategy: "Align a 3D ViT with text (contrastive), then [[instruction-tuning]] an LLM across retrieval, report generation, VQA, positioning and segmentation tasks.",
+    pretrainingTask: "Contrastive + next-token",
+    loss: "Contrastive + next-token",
     objective: "Contrastive + next-token",
     data: "M3D-Data (~120k image–text pairs, ~660k instruction pairs)"
   },
@@ -851,6 +1014,7 @@
   links: {
     code: "https://github.com/BAAI-DCAI/M3D"
   },
+  benchmarks: [],
   papers: ["m3d"],
   applications: [
     "3D VQA and report generation",
@@ -893,6 +1057,8 @@
   ],
   training: {
     strategy: "Continued pretraining of OpenFlamingo on paired and interleaved medical documents (publications and textbooks) to support few-shot prompting.",
+    pretrainingTask: "Next-token prediction",
+    loss: "Next-token prediction",
     objective: "Next-token prediction",
     data: "Medical publications and textbooks (interleaved)"
   },
@@ -902,6 +1068,7 @@
   links: {
     code: "https://github.com/snap-stanford/med-flamingo"
   },
+  benchmarks: [],
   papers: ["med-flamingo"],
   applications: ["Few-shot medical VQA", "Rationale generation"],
   radiomics: {
@@ -936,6 +1103,8 @@
   ],
   training: {
     strategy: "Instruction-style [[fine-tuning]] of PaLM-E on MultiMedBench, a benchmark covering radiology, pathology, dermatology and genomics.",
+    pretrainingTask: "Next-token prediction",
+    loss: "Next-token prediction",
     objective: "Next-token prediction",
     data: "MultiMedBench"
   },
@@ -943,6 +1112,7 @@
   access: "closed",
   license: "Not released",
   links: {},
+  benchmarks: [],
   papers: ["med-palm-m"],
   applications: [
     "Generalist biomedical Q&A and report generation (research reference)"
@@ -976,6 +1146,8 @@
   ],
   training: {
     strategy: "[[contrastive-learning|Contrastive]] learning with soft targets from medical-knowledge-based labels, allowing any image to be matched with any report.",
+    pretrainingTask: "Semantic-matching loss",
+    loss: "Semantic-matching loss",
     objective: "Semantic-matching loss",
     data: "CheXpert + MIMIC-CXR (unpaired)"
   },
@@ -985,6 +1157,7 @@
   links: {
     code: "https://github.com/RyanWangZf/MedCLIP"
   },
+  benchmarks: [],
   papers: ["medclip"],
   applications: [
     "Zero-shot CXR classification",
@@ -1025,10 +1198,27 @@
     ["Answer / report"]
   ],
   training: {
-    strategy: "Start from Gemma 3, adapt the vision encoder to medical images (MedSigLIP) and continue multimodal training with medical data ([[instruction-tuning]] included).",
-    objective: "Next-token prediction",
-    data: "De-identified medical image–text and text corpora (see report)"
+    strategy: "Gemma 3 + MedSigLIP vision encoder, multimodal pretraining, then distillation and RL post-training on medical data.",
+    pretrainingTask: "Continue Gemma 3 with interleaved medical image–text pairs; surface capabilities via distillation and RL ([[instruction-tuning]]).",
+    loss: "Causal next-token prediction (multimodal LM) + RL reward optimization",
+    objective: "Causal next-token prediction (multimodal LM) + RL reward optimization",
+    data: "De-identified medical image–text and text corpora (see technical report Table 1)"
   },
+  benchmarks: [
+    {
+      task: "USMLE-style medical QA",
+      dataset: "MedQA (4-option test set)",
+      metric: "accuracy (%)",
+      value: "64.4",
+      baseline: "Gemma 3 4B",
+      baselineValue: "50.7",
+      setting: "MedGemma 4B out-of-the-box (Table 3)",
+      source: {
+        paper: "medgemma",
+        loc: "Table 3"
+      }
+    }
+  ],
   concepts: [
     "multimodal-fusion",
     "projector",
@@ -1088,6 +1278,8 @@
   ],
   training: {
     strategy: "Supervised fine-tuning of SAM with box prompts across modalities ([[promptable-segmentation]]).",
+    pretrainingTask: "Dice + cross-entropy",
+    loss: "Dice + cross-entropy",
     objective: "Dice + cross-entropy",
     data: "~1.57M image–mask pairs, 10 modalities"
   },
@@ -1097,6 +1289,7 @@
   links: {
     code: "https://github.com/bowang-lab/MedSAM"
   },
+  benchmarks: [],
   papers: ["medsam", "sam"],
   applications: ["ROI delineation from boxes", "Annotation acceleration"],
   radiomics: {
@@ -1134,6 +1327,8 @@
   ],
   training: {
     strategy: "Sigmoid-loss [[contrastive-learning|contrastive]] training (SigLIP) adapted to several medical domains.",
+    pretrainingTask: "Pairwise sigmoid loss",
+    loss: "Pairwise sigmoid loss",
     objective: "Pairwise sigmoid loss",
     data: "De-identified medical image–text data (see MedGemma report)"
   },
@@ -1151,6 +1346,7 @@
   links: {
     weights: "https://huggingface.co/google/medsiglip-448"
   },
+  benchmarks: [],
   papers: ["medgemma", "siglip"],
   applications: [
     "Zero-shot and linear-probe classification",
@@ -1191,10 +1387,40 @@
     ["Contrastive (+ optional LLM report head)"]
   ],
   training: {
-    strategy: "Multi-task alignment: [[contrastive-learning|contrastive]] image–report and image–EHR-code objectives, plus [[peft|LoRA]]-tuned LLM for report generation.",
-    objective: "Contrastive + auxiliary tasks",
+    strategy: "Multi-task 3D CT alignment with radiology reports and structured EHR diagnosis codes (plus optional report-generation head).",
+    pretrainingTask: "Contrastive alignment of CT volumes with report text and EHR phecodes in a shared embedding space (multi-task learning).",
+    loss: "Image–text and image–EHR contrastive losses (multi-task)",
+    objective: "Image–text and image–EHR contrastive losses (multi-task)",
     data: "~15k abdominal CTs with reports and EHR codes"
   },
+  benchmarks: [
+    {
+      task: "Zero-shot finding classification (average over 30 findings)",
+      dataset: "Merlin internal clinical evaluation set",
+      metric: "average F1",
+      value: "0.741",
+      baseline: "BioMedCLIP",
+      baselineValue: "0.285",
+      setting: "Zero-shot prompt-based classification (Table 6)",
+      source: {
+        paper: "merlin",
+        loc: "Table 6"
+      }
+    },
+    {
+      task: "Phenotype / phecode classification (aggregate AUROC)",
+      dataset: "Internal test set (phecodes with >20 positives)",
+      metric: "AUROC (All Phecodes aggregate)",
+      value: "0.812",
+      baseline: "ResNet152 I3D + EHR",
+      baselineValue: "0.798",
+      setting: "Merlin I3D MTL 3/1 stem vs best I3D+EHR baseline (Table 4)",
+      source: {
+        paper: "merlin",
+        loc: "Table 4"
+      }
+    }
+  ],
   concepts: [
     "contrastive-learning",
     "embedding",
@@ -1254,6 +1480,8 @@
   ],
   training: {
     strategy: "[[contrastive-learning|Contrastive]] fine-tuning of CLIP on OpenPath.",
+    pretrainingTask: "InfoNCE",
+    loss: "InfoNCE",
     objective: "InfoNCE",
     data: "OpenPath: ~200k pathology image–text pairs"
   },
@@ -1270,6 +1498,7 @@
   links: {
     weights: "https://huggingface.co/vinid/plip"
   },
+  benchmarks: [],
   papers: ["plip"],
   applications: ["Zero-shot tissue classification", "Image and text retrieval"],
   radiomics: {
@@ -1307,6 +1536,8 @@
   ],
   training: {
     strategy: "Continue CLIP's [[contrastive-learning|contrastive]] training on a medical image–caption dataset.",
+    pretrainingTask: "InfoNCE",
+    loss: "InfoNCE",
     objective: "InfoNCE",
     data: "ROCO radiology image–caption pairs"
   },
@@ -1316,6 +1547,7 @@
   links: {
     code: "https://github.com/sarahESL/PubMedCLIP"
   },
+  benchmarks: [],
   papers: ["pubmedclip"],
   applications: ["Medical VQA encoders", "Small-scale radiology retrieval"],
   radiomics: {
@@ -1352,10 +1584,40 @@
     ["Classifier / segmentation / report-gen heads"]
   ],
   training: {
-    strategy: "DINOv2-style [[self-distillation]] on chest radiographs, with no text. The paper argues that dropping text supervision avoids dependence on report quality.",
-    objective: "DINO + iBOT",
+    strategy: "DINOv2-style [[self-distillation]] on chest radiographs without text supervision.",
+    pretrainingTask: "Student–teacher self-distillation with global and local views (DINO) plus masked patch prediction (iBOT).",
+    loss: "DINO cross-entropy + iBOT patch loss",
+    objective: "DINO cross-entropy + iBOT patch loss",
     data: "~0.9M chest X-rays from several public datasets"
   },
+  benchmarks: [
+    {
+      task: "Chest X-ray finding classification (macro average)",
+      dataset: "VinDr-CXR (linear probe, frozen backbone)",
+      metric: "mean AUPRC (Agg.)",
+      value: "52.8",
+      baseline: "BiomedCLIP ViT-B",
+      baselineValue: "35.9",
+      setting: "Frozen RAD-DINO ViT-B + linear classifier (Table 1a)",
+      source: {
+        paper: "raddino",
+        loc: "Table 1a"
+      }
+    },
+    {
+      task: "Pneumothorax segmentation",
+      dataset: "CANDID-PTX (linear decoder on frozen encoder)",
+      metric: "Dice",
+      value: "53.4",
+      baseline: "CheXzero (linear head)",
+      baselineValue: "21.8",
+      setting: "Frozen encoder + linear segmentation head (Table 3)",
+      source: {
+        paper: "raddino",
+        loc: "Table 3"
+      }
+    }
+  ],
   concepts: [
     "self-supervised-learning",
     "self-distillation",
@@ -1415,6 +1677,8 @@
   ],
   training: {
     strategy: "Visual-conditioned generative pretraining on the MedMD dataset, then [[instruction-tuning]]; a perceiver [[projector]] compresses 3D features into a fixed number of visual tokens.",
+    pretrainingTask: "Next-token prediction",
+    loss: "Next-token prediction",
     objective: "Next-token prediction",
     data: "MedMD: ~16M 2D/3D medical images with text"
   },
@@ -1431,6 +1695,7 @@
   links: {
     code: "https://github.com/chaoyi-wu/RadFM"
   },
+  benchmarks: [],
   papers: ["radfm"],
   applications: [
     "Radiology VQA and report generation",
@@ -1476,10 +1741,36 @@
     ["Encoder → task head"]
   ],
   training: {
-    strategy: "[[masked-image-modeling|Masked autoencoding]] pretraining on unlabeled retinal images, then [[fine-tuning]] for each task.",
-    objective: "Pixel reconstruction (MAE)",
+    strategy: "MAE [[masked-image-modeling]] on unlabeled fundus/OCT, then task-specific [[fine-tuning]].",
+    pretrainingTask: "Reconstruct randomly masked retinal image patches from visible tokens.",
+    loss: "Pixel reconstruction (masked autoencoder)",
+    objective: "Pixel reconstruction (masked autoencoder)",
     data: "~1.6M unlabeled retinal images (fundus + OCT)"
   },
+  benchmarks: [
+    {
+      task: "3-year myocardial infarction prediction",
+      dataset: "UK Biobank (external; OCT modality)",
+      metric: "AUROC",
+      value: "0.794",
+      setting: "Fine-tuned RETFound on MEH-AlzEye, evaluated externally (main text)",
+      source: {
+        paper: "retfound",
+        loc: "Main text (Results, systemic disease prediction)"
+      }
+    },
+    {
+      task: "Ischaemic stroke prediction",
+      dataset: "MEH-AlzEye (internal evaluation)",
+      metric: "AUROC",
+      value: "0.754",
+      setting: "Fine-tuned RETFound (ranked first among compared pretraining strategies)",
+      source: {
+        paper: "retfound",
+        loc: "Main text (Results, systemic disease prediction)"
+      }
+    }
+  ],
   concepts: [
     "self-supervised-learning",
     "masked-image-modeling",
@@ -1532,6 +1823,8 @@
   ],
   training: {
     strategy: "Supervised training of a 3D SAM-style model on SA-Med3D-140K.",
+    pretrainingTask: "Dice + cross-entropy",
+    loss: "Dice + cross-entropy",
     objective: "Dice + cross-entropy",
     data: "SA-Med3D-140K (~22k volumes, ~143k masks)"
   },
@@ -1541,6 +1834,7 @@
   links: {
     code: "https://github.com/uni-medical/SAM-Med3D"
   },
+  benchmarks: [],
   papers: ["sam-med3d"],
   applications: ["3D ROI generation from clicks", "Interactive 3D annotation"],
   radiomics: {
@@ -1579,6 +1873,8 @@
   ],
   training: {
     strategy: "Multi-task SSL: masked volume inpainting, 3D rotation prediction and [[contrastive-learning|contrastive coding]], pretrained on public CT datasets.",
+    pretrainingTask: "Reconstruction + rotation + contrastive",
+    loss: "Reconstruction + rotation + contrastive",
     objective: "Reconstruction + rotation + contrastive",
     data: "5,050 public CT volumes"
   },
@@ -1594,6 +1890,7 @@
   links: {
     code: "https://github.com/Project-MONAI/research-contributions/tree/main/SwinUNETR"
   },
+  benchmarks: [],
   papers: ["swinunetr-ssl"],
   applications: [
     "Initialization for 3D organ and tumor segmentation",
@@ -1638,10 +1935,13 @@
     ["MIL aggregator → slide prediction"]
   ],
   training: {
-    strategy: "DINOv2-style [[self-distillation]] on tiles from >100,000 H&E whole-slide images spanning 20 tissue types.",
-    objective: "DINOv2 (DINO + iBOT)",
+    strategy: "DINOv2-style [[self-distillation]] on pathology tiles from the Mass-100K slide collection.",
+    pretrainingTask: "Student–teacher self-distillation with global/local views plus masked tile modeling (DINO + iBOT) on H&E patches.",
+    loss: "DINO + iBOT (DINOv2 objective)",
+    objective: "DINO + iBOT (DINOv2 objective)",
     data: "Mass-100K: >100M tiles from >100k slides"
   },
+  benchmarks: [],
   concepts: [
     "self-supervised-learning",
     "self-distillation",
@@ -1702,10 +2002,27 @@
     ["Aggregator + task head"]
   ],
   training: {
-    strategy: "DINOv2-style [[self-distillation]] with pathology-specific augmentations and regularization, scaled to millions of slides.",
-    objective: "DINOv2-derived",
+    strategy: "Scaled DINOv2-style [[self-distillation]] on mixed-magnification H&E and IHC whole-slide tiles.",
+    pretrainingTask: "Self-distillation with pathology-tailored augmentations (ECT, KDE regularizer) on multi-magnification tiles.",
+    loss: "DINOv2 student–teacher + KoLeo/KDE regularization",
+    objective: "DINOv2 student–teacher + KoLeo/KDE regularization",
     data: "~3.1M whole-slide images, mixed magnification"
   },
+  benchmarks: [
+    {
+      task: "Out-of-distribution tile-level classification (average weighted F1)",
+      dataset: "CRC, MHIST, PCam, WILDS, TILS, DLBCL, MIDOG benchmarks",
+      metric: "weighted F1 (average)",
+      value: "0.885",
+      baseline: "UNI",
+      baselineValue: "0.866",
+      setting: "Frozen Virchow 2 tile encoder + linear probe (Table 3)",
+      source: {
+        paper: "virchow2",
+        loc: "Table 3"
+      }
+    }
+  ],
   concepts: [
     "self-supervised-learning",
     "self-distillation",
@@ -1760,6 +2077,8 @@
   ],
   training: {
     strategy: "Supervised training on many annotated datasets plus supervoxel-based zero-shot interaction.",
+    pretrainingTask: "Dice + cross-entropy",
+    loss: "Dice + cross-entropy",
     objective: "Dice + cross-entropy",
     data: "Multi-source annotated 3D CT"
   },
@@ -1769,6 +2088,7 @@
   links: {
     code: "https://github.com/Project-MONAI/VISTA"
   },
+  benchmarks: [],
   papers: ["vista3d"],
   applications: ["Automatic multi-organ segmentation", "Interactive tumor refinement"],
   radiomics: {

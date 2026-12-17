@@ -24,6 +24,9 @@ training:
   strategy: >-
     [[contrastive-learning|Contrastive]] alignment of (current, prior) image pairs with report text, plus
     language-modeling objectives that exploit temporal references.
+  pretrainingTask: "Contrastive + masked language modeling"
+  loss: "Contrastive + masked language modeling"
+
   objective: Contrastive + masked language modeling
   data: MIMIC-CXR image sequences and reports
 concepts:
@@ -36,6 +39,8 @@ access: open
 license: MIT
 links:
   weights: https://huggingface.co/microsoft/BiomedVLP-BioViL-T
+benchmarks: []
+
 papers:
   - biovil-t
   - biovil

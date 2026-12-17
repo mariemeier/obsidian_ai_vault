@@ -20,6 +20,9 @@ arch:
   - - CLS + patch embeddings
 training:
   strategy: "[[self-distillation]] with an image-level (DINO) and a patch-level (iBOT) objective on a curated dataset."
+  pretrainingTask: "DINO + iBOT + KoLeo regularizer"
+  loss: "DINO + iBOT + KoLeo regularizer"
+
   objective: DINO + iBOT + KoLeo regularizer
   data: LVD-142M curated natural images
 concepts:
@@ -34,6 +37,8 @@ access: open
 license: Apache-2.0
 links:
   code: https://github.com/facebookresearch/dinov2
+benchmarks: []
+
 papers:
   - dinov2
   - dino

@@ -20,6 +20,9 @@ arch:
   - - Mask
 training:
   strategy: Supervised fine-tuning of SAM with box prompts across modalities ([[promptable-segmentation]]).
+  pretrainingTask: "Dice + cross-entropy"
+  loss: "Dice + cross-entropy"
+
   objective: Dice + cross-entropy
   data: ~1.57M image–mask pairs, 10 modalities
 concepts:
@@ -30,6 +33,8 @@ access: open
 license: Apache-2.0
 links:
   code: https://github.com/bowang-lab/MedSAM
+benchmarks: []
+
 papers:
   - medsam
   - sam

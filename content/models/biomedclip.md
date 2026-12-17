@@ -19,11 +19,22 @@ arch:
   - - Shared latent space
   - - Contrastive loss
 training:
-  strategy: >-
-    [[contrastive-learning|Contrastive]] pretraining with a biomedical text encoder (PubMedBERT) and domain-adapted
-    tokenization on PMC-15M.
-  objective: Symmetric InfoNCE
+  strategy: OpenCLIP-style [[contrastive-learning]] with PubMedBERT text encoder on PMC-15M figure–caption pairs.
+  pretrainingTask: Maximize similarity between matched figure and caption embeddings in a shared latent space.
+  loss: Symmetric image–text InfoNCE (CLIP loss)
+  objective: Symmetric image–text InfoNCE (CLIP loss)
   data: PMC-15M (15M figure–caption pairs)
+benchmarks:
+  - task: PMC-15M held-out validation retrieval
+    dataset: PMC-15M validation split
+    metric: image-to-text R@1 (%)
+    value: "89.36"
+    baseline: OpenAI CLIP ViT-B/16 (WIT-400M)
+    baselineValue: "11.65"
+    setting: BiomedCLIP ViT-B/16-448-PMB/256 (Table 6)
+    source:
+      paper: biomedclip
+      loc: Table 6
 concepts:
   - contrastive-learning
   - zero-shot

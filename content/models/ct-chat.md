@@ -25,6 +25,9 @@ training:
   strategy: >-
     Connect the pretrained CT-CLIP encoder to an LLM and [[instruction-tuning|instruction-tune]] on question–answer
     pairs generated from CT-RATE reports.
+  pretrainingTask: "Next-token prediction"
+  loss: "Next-token prediction"
+
   objective: Next-token prediction
   data: CT-RATE-derived Q&A (millions of pairs)
 concepts:
@@ -38,6 +41,8 @@ access: open
 license: Non-commercial (see repository)
 links:
   code: https://github.com/ibrahimethemhamamci/CT-CHAT
+benchmarks: []
+
 papers:
   - ct-rate
 applications:

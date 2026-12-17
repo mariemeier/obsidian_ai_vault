@@ -21,11 +21,30 @@ arch:
   - - Shared latent space
   - - Contrastive loss
 training:
-  strategy: >-
-    [[contrastive-learning|Contrastive]] fine-tuning of CLIP on image–report pairs, then [[zero-shot]] inference with
-    'pathology' vs 'no pathology' prompt pairs.
-  objective: InfoNCE
+  strategy: CLIP-style [[contrastive-learning]] on chest X-ray / report pairs, then [[zero-shot]] prompt scoring.
+  pretrainingTask: Align image and text embeddings for paired MIMIC-CXR studies and report impressions.
+  loss: Symmetric image–text contrastive (InfoNCE) loss
+  objective: Symmetric image–text contrastive (InfoNCE) loss
   data: MIMIC-CXR image–report pairs
+benchmarks:
+  - task: Mean CheXpert pathology classification
+    dataset: CheXpert
+    metric: mean AUC
+    value: "0.889"
+    setting: Zero-shot (no chest labels used in training)
+    source:
+      paper: chexzero
+      loc: Table 1
+  - task: Pleural effusion detection
+    dataset: CheXpert
+    metric: AUC
+    value: "0.932"
+    baseline: MoCo-CXR (1% labels)
+    baselineValue: "0.885"
+    setting: Zero-shot vs label-efficient baseline (Table 3)
+    source:
+      paper: chexzero
+      loc: Table 3
 concepts:
   - contrastive-learning
   - zero-shot

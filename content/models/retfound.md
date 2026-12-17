@@ -18,11 +18,28 @@ arch:
   - - Light decoder → reconstruct
   - - Encoder → task head
 training:
-  strategy: >-
-    [[masked-image-modeling|Masked autoencoding]] pretraining on unlabeled retinal images, then [[fine-tuning]] for each
-    task.
-  objective: Pixel reconstruction (MAE)
+  strategy: MAE [[masked-image-modeling]] on unlabeled fundus/OCT, then task-specific [[fine-tuning]].
+  pretrainingTask: Reconstruct randomly masked retinal image patches from visible tokens.
+  loss: Pixel reconstruction (masked autoencoder)
+  objective: Pixel reconstruction (masked autoencoder)
   data: ~1.6M unlabeled retinal images (fundus + OCT)
+benchmarks:
+  - task: 3-year myocardial infarction prediction
+    dataset: UK Biobank (external; OCT modality)
+    metric: AUROC
+    value: "0.794"
+    setting: Fine-tuned RETFound on MEH-AlzEye, evaluated externally (main text)
+    source:
+      paper: retfound
+      loc: Main text (Results, systemic disease prediction)
+  - task: Ischaemic stroke prediction
+    dataset: MEH-AlzEye (internal evaluation)
+    metric: AUROC
+    value: "0.754"
+    setting: Fine-tuned RETFound (ranked first among compared pretraining strategies)
+    source:
+      paper: retfound
+      loc: Main text (Results, systemic disease prediction)
 concepts:
   - self-supervised-learning
   - masked-image-modeling

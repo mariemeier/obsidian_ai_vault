@@ -20,11 +20,22 @@ arch:
   - - Gemma LLM
   - - Answer / report
 training:
-  strategy: >-
-    Start from Gemma 3, adapt the vision encoder to medical images (MedSigLIP) and continue multimodal training with
-    medical data ([[instruction-tuning]] included).
-  objective: Next-token prediction
-  data: De-identified medical image–text and text corpora (see report)
+  strategy: Gemma 3 + MedSigLIP vision encoder, multimodal pretraining, then distillation and RL post-training on medical data.
+  pretrainingTask: Continue Gemma 3 with interleaved medical image–text pairs; surface capabilities via distillation and RL ([[instruction-tuning]]).
+  loss: Causal next-token prediction (multimodal LM) + RL reward optimization
+  objective: Causal next-token prediction (multimodal LM) + RL reward optimization
+  data: De-identified medical image–text and text corpora (see technical report Table 1)
+benchmarks:
+  - task: USMLE-style medical QA
+    dataset: MedQA (4-option test set)
+    metric: accuracy (%)
+    value: "64.4"
+    baseline: Gemma 3 4B
+    baselineValue: "50.7"
+    setting: MedGemma 4B out-of-the-box (Table 3)
+    source:
+      paper: medgemma
+      loc: Table 3
 concepts:
   - multimodal-fusion
   - projector

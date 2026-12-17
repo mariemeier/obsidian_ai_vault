@@ -23,6 +23,9 @@ training:
   strategy: >-
     Continued pretraining of OpenFlamingo on paired and interleaved medical documents (publications and textbooks) to
     support few-shot prompting.
+  pretrainingTask: "Next-token prediction"
+  loss: "Next-token prediction"
+
   objective: Next-token prediction
   data: Medical publications and textbooks (interleaved)
 concepts:
@@ -35,6 +38,8 @@ access: open
 license: Research use
 links:
   code: https://github.com/snap-stanford/med-flamingo
+benchmarks: []
+
 papers:
   - med-flamingo
 applications:

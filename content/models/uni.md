@@ -20,9 +20,12 @@ arch:
   - - Tile embeddings
   - - MIL aggregator → slide prediction
 training:
-  strategy: DINOv2-style [[self-distillation]] on tiles from >100,000 H&E whole-slide images spanning 20 tissue types.
-  objective: DINOv2 (DINO + iBOT)
+  strategy: DINOv2-style [[self-distillation]] on pathology tiles from the Mass-100K slide collection.
+  pretrainingTask: Student–teacher self-distillation with global/local views plus masked tile modeling (DINO + iBOT) on H&E patches.
+  loss: DINO + iBOT (DINOv2 objective)
+  objective: DINO + iBOT (DINOv2 objective)
   data: "Mass-100K: >100M tiles from >100k slides"
+benchmarks: []
 concepts:
   - self-supervised-learning
   - self-distillation

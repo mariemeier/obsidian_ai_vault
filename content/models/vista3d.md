@@ -21,6 +21,9 @@ arch:
   - - Mask
 training:
   strategy: Supervised training on many annotated datasets plus supervoxel-based zero-shot interaction.
+  pretrainingTask: "Dice + cross-entropy"
+  loss: "Dice + cross-entropy"
+
   objective: Dice + cross-entropy
   data: Multi-source annotated 3D CT
 concepts:
@@ -29,6 +32,8 @@ access: open
 license: Code Apache-2.0; weights under NVIDIA licence (check card)
 links:
   code: https://github.com/Project-MONAI/VISTA
+benchmarks: []
+
 papers:
   - vista3d
 applications:

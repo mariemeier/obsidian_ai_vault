@@ -23,6 +23,9 @@ training:
   strategy: >-
     Pretrain the clinical LLM, train vision encoder and bridge, then [[instruction-tuning]] on a large chest-X-ray
     instruction set.
+  pretrainingTask: "Next-token prediction"
+  loss: "Next-token prediction"
+
   objective: Next-token prediction
   data: CheXinstruct (millions of instruction pairs)
 concepts:
@@ -36,6 +39,8 @@ access: open
 license: Research use (see model card)
 links:
   weights: https://huggingface.co/StanfordAIMI/CheXagent-8b
+benchmarks: []
+
 papers:
   - chexagent
 applications:

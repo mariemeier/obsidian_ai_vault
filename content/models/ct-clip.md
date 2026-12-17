@@ -19,11 +19,22 @@ arch:
   - - Shared latent space
   - - Contrastive loss
 training:
-  strategy: >-
-    [[contrastive-learning|Contrastive]] alignment of 3D CT volumes with their reports, released with the CT-RATE
-    dataset.
-  objective: InfoNCE
+  strategy: 3D [[contrastive-learning]] between chest CT volumes and paired radiology report text (CT-RATE).
+  pretrainingTask: Pull volume and report embeddings together for paired CT-RATE studies; repel mismatched pairs.
+  loss: Cosine similarity contrastive loss (CLIP-style)
+  objective: Cosine similarity contrastive loss (CLIP-style)
   data: "CT-RATE: ~25k chest CT volumes with reports"
+benchmarks:
+  - task: Pleural effusion detection
+    dataset: CT-RATE internal validation
+    metric: AUROC
+    value: "0.92"
+    baseline: Supervised (baseline)
+    baselineValue: "0.71"
+    setting: Zero-shot CT-CLIP (prompt 7; vs supervised baseline)
+    source:
+      paper: ct-rate
+      loc: Figure 5a (internal validation)
 concepts:
   - contrastive-learning
   - zero-shot

@@ -23,6 +23,9 @@ training:
   strategy: >-
     Multi-task SSL: masked volume inpainting, 3D rotation prediction and [[contrastive-learning|contrastive coding]],
     pretrained on public CT datasets.
+  pretrainingTask: "Reconstruction + rotation + contrastive"
+  loss: "Reconstruction + rotation + contrastive"
+
   objective: Reconstruction + rotation + contrastive
   data: 5,050 public CT volumes
 concepts:
@@ -35,6 +38,8 @@ access: open
 license: Apache-2.0 (MONAI)
 links:
   code: https://github.com/Project-MONAI/research-contributions/tree/main/SwinUNETR
+benchmarks: []
+
 papers:
   - swinunetr-ssl
 applications:

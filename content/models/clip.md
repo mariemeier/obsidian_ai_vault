@@ -22,6 +22,9 @@ training:
   strategy: >-
     Batch-wise [[contrastive-learning]]: each image must pick its own caption among all captions in the batch, and vice
     versa.
+  pretrainingTask: "Symmetric InfoNCE"
+  loss: "Symmetric InfoNCE"
+
   objective: Symmetric InfoNCE
   data: ~400M web image–text pairs
 concepts:
@@ -36,6 +39,8 @@ access: open
 license: MIT
 links:
   code: https://github.com/openai/CLIP
+benchmarks: []
+
 papers:
   - clip
 applications:

@@ -18,11 +18,22 @@ arch:
   - - Tile embeddings
   - - Aggregator + task head
 training:
-  strategy: >-
-    DINOv2-style [[self-distillation]] with pathology-specific augmentations and regularization, scaled to millions of
-    slides.
-  objective: DINOv2-derived
+  strategy: Scaled DINOv2-style [[self-distillation]] on mixed-magnification H&E and IHC whole-slide tiles.
+  pretrainingTask: Self-distillation with pathology-tailored augmentations (ECT, KDE regularizer) on multi-magnification tiles.
+  loss: DINOv2 student–teacher + KoLeo/KDE regularization
+  objective: DINOv2 student–teacher + KoLeo/KDE regularization
   data: ~3.1M whole-slide images, mixed magnification
+benchmarks:
+  - task: Out-of-distribution tile-level classification (average weighted F1)
+    dataset: CRC, MHIST, PCam, WILDS, TILS, DLBCL, MIDOG benchmarks
+    metric: weighted F1 (average)
+    value: "0.885"
+    baseline: UNI
+    baselineValue: "0.866"
+    setting: Frozen Virchow 2 tile encoder + linear probe (Table 3)
+    source:
+      paper: virchow2
+      loc: Table 3
 concepts:
   - self-supervised-learning
   - self-distillation

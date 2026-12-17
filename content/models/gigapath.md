@@ -24,6 +24,9 @@ training:
   strategy: >-
     Tile encoder with DINOv2 [[self-distillation]]; slide encoder pretrained with [[masked-image-modeling|masked
     autoencoding]] using dilated attention over thousands of tiles.
+  pretrainingTask: "DINOv2 (tiles) + masked autoencoding (slides)"
+  loss: "DINOv2 (tiles) + masked autoencoding (slides)"
+
   objective: DINOv2 (tiles) + masked autoencoding (slides)
   data: ~1.3B tiles from ~171k slides (Providence)
 concepts:
@@ -38,6 +41,8 @@ license: See Hugging Face card (gated)
 links:
   code: https://github.com/prov-gigapath/prov-gigapath
   weights: https://huggingface.co/prov-gigapath/prov-gigapath
+benchmarks: []
+
 papers:
   - gigapath
 applications:

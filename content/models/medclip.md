@@ -24,6 +24,9 @@ training:
   strategy: >-
     [[contrastive-learning|Contrastive]] learning with soft targets from medical-knowledge-based labels, allowing any
     image to be matched with any report.
+  pretrainingTask: "Semantic-matching loss"
+  loss: "Semantic-matching loss"
+
   objective: Semantic-matching loss
   data: CheXpert + MIMIC-CXR (unpaired)
 concepts:
@@ -35,6 +38,8 @@ access: open
 license: Open (see repository)
 links:
   code: https://github.com/RyanWangZf/MedCLIP
+benchmarks: []
+
 papers:
   - medclip
 applications:

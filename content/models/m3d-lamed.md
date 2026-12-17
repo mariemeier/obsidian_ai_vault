@@ -23,6 +23,9 @@ training:
   strategy: >-
     Align a 3D ViT with text (contrastive), then [[instruction-tuning]] an LLM across retrieval, report generation, VQA,
     positioning and segmentation tasks.
+  pretrainingTask: "Contrastive + next-token"
+  loss: "Contrastive + next-token"
+
   objective: Contrastive + next-token
   data: M3D-Data (~120k image–text pairs, ~660k instruction pairs)
 concepts:
@@ -36,6 +39,8 @@ access: open
 license: Open (see repository)
 links:
   code: https://github.com/BAAI-DCAI/M3D
+benchmarks: []
+
 papers:
   - m3d
 applications:

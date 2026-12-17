@@ -44,7 +44,29 @@ tools/build.mjs         Markdown → data/*.js + validation
 
 Structured fields (year, family, papers list, `radiomics.score`, architecture boxes, etc.) live in the **YAML frontmatter** between `---` lines. Long prose for models uses `## Architecture note` and `## Caveats`; concepts use the body for the long definition; Q&A uses `## Answer` and `## Go deeper`.
 
-`npm run check` fails with a clear message if a link, image or diagram path is broken.
+### Training and sourced benchmarks (models)
+
+Model front matter supports a detailed `training` block and optional `benchmarks` rows:
+
+```yaml
+training:
+  strategy: "Short summary (may use [[wiki-links]])."
+  pretrainingTask: "Exact pretext / alignment task."
+  loss: "Loss name"
+  data: "Pretraining corpus"
+benchmarks:
+  - task: "Clinical downstream task"
+    dataset: "Cohort or public benchmark"
+    metric: AUC
+    value: "0.82"          # string, exactly as in the paper
+    source:
+      paper: paper-id      # must exist in content/papers/
+      loc: "Table 2"       # table, figure or section in the primary paper
+```
+
+**Policy:** do not add a benchmark value unless it appears explicitly in the cited primary publication. Omit `baseline` / `baselineValue` if the paper does not report a comparable baseline. The UI shows per-model **Literature performance** and an aggregated **#/benchmarks** table.
+
+`npm run check` fails with a clear message if a link, image, diagram path, or benchmark `source.paper` is broken.
 
 ## Adding an illustrated diagram
 

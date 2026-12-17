@@ -20,6 +20,9 @@ arch:
   - - Pairwise sigmoid loss
 training:
   strategy: Sigmoid-loss [[contrastive-learning|contrastive]] training (SigLIP) adapted to several medical domains.
+  pretrainingTask: "Pairwise sigmoid loss"
+  loss: "Pairwise sigmoid loss"
+
   objective: Pairwise sigmoid loss
   data: De-identified medical image–text data (see MedGemma report)
 concepts:
@@ -34,6 +37,8 @@ access: gated
 license: Health AI Developer Foundations terms (gated)
 links:
   weights: https://huggingface.co/google/medsiglip-448
+benchmarks: []
+
 papers:
   - medgemma
   - siglip
