@@ -50,6 +50,8 @@ Also see: [promptable segmentation models](#/family/seg) (adjacent family used u
 
 ## Suggested path
 
+<!-- One line per step: N. [**Title**](#/route) — short subtitle (subtitle must follow the link, separated by — or -). -->
+
 1. [**Learn the vocabulary**](#/glossary/contrastive-learning) — Contrastive learning, embeddings, latent space, frozen encoders…
 2. [**Compare the three families**](#/families) — Inputs, objectives, outputs, strengths and limits side by side
 3. [**Browse and filter the models**](#/models) — Search by modality, 2D/3D, openness; compare up to four

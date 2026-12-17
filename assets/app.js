@@ -111,13 +111,28 @@
         if (img) return diagramFigure(img);
       }
       if (lines.every(l => /^- /.test(l))) return '<ul>' + lines.map(l => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
-      if (lines.every(l => /^\d+\. /.test(l))) return '<ol class="path">' + lines.map(l => '<li>' + inline(l.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol>';
+      if (lines.every(l => /^\d+\. /.test(l))) return '<ol>' + lines.map(l => '<li>' + inline(l.replace(/^\d+\.\s*/, '')) + '</li>').join('') + '</ol>';
       if (lines.some(l => /^- /.test(l))) {
         const intro = lines.filter(l => !/^- /.test(l)).join(' ');
         return '<p>' + inline(intro) + '</p><ul>' + lines.filter(l => /^- /.test(l)).map(l => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
       }
       return '<p>' + inline(lines.join(' ')) + '</p>';
     }).join('');
+  }
+  /* Overview « suggested path »: each line must be  N. [Title](#/route) — subtitle  so .path card CSS applies. */
+  function renderSuggestedPath(text) {
+    if (!text) return '';
+    const lines = String(text).trim().split('\n').filter(l => /^\d+\.\s/.test(l.trim()));
+    if (!lines.length) return rich(text);
+    const items = lines.map(line => {
+      const rest = line.replace(/^\d+\.\s*/, '').trim();
+      const m = rest.match(/^\[(?:\*\*)?(.+?)(?:\*\*)?\]\((#[^)]+)\)\s*[—\-]\s*(.+)$/);
+      if (m) {
+        return '<li><a href="' + esc(m[2].trim()) + '"><strong>' + esc(m[1].trim()) + '</strong><span>' + inline(m[3].trim()) + '</span></a></li>';
+      }
+      return '<li>' + inline(rest) + '</li>';
+    });
+    return '<ol class="path">' + items.join('') + '</ol>';
   }
 
   /* ------------------------------------------------------------------ small UI building blocks */
@@ -210,7 +225,7 @@
             '<div class="chips lifted">' + ms.slice(0, 3).map(m => modelLink(m.id)).join('') + '</div></article>';
         }).join('') + '</div>' +
         (ov.familiesNote ? '<p class="note">' + inline(ov.familiesNote) + '</p>' : '')) +
-      section('start', esc(ov.pathTitle), rich(ov.suggestedPath)) +
+      section('start', esc(ov.pathTitle), renderSuggestedPath(ov.suggestedPath)) +
       section('concepts', conceptsTitle, '<div class="chips">' + (ov.featuredConcepts || []).map(conceptChip).join('') + '</div>' +
         (ov.conceptsNote ? '<p class="note">' + inline(ov.conceptsNote) + '</p>' : '')) +
       section('radiomics', esc(ov.radiomicsTitle), '<p class="muted">' + inline(ov.radiomicsIntro) + '</p><div class="grid g4">' + top.map(miniModel).join('') + '</div>') +
